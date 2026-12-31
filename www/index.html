@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F59E0B" />
+  <title>خورشیدسنج | ماشین حساب حرفه‌ای برق خورشیدی</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Vazirmatn', 'Tahoma', 'system-ui', 'sans-serif'] },
+          colors: {
+            sun: {
+              50: '#FFFDF5',
+              100: '#FEF7DC',
+              200: '#FDEBAE',
+              300: '#FBD66B',
+              400: '#F7BE2E',
+              500: '#E89D0C',
+              600: '#C97B05',
+              700: '#9E5808',
+              800: '#7D420D',
+              900: '#5C300B',
+            },
+            ink: {
+              900: '#1E1912',
+              700: '#473D30',
+              500: '#736552',
+              300: '#B5A68E',
+              200: '#E8DEC8',
+              100: '#F5EFE0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, system-ui, sans-serif;
+      background: #FFFDF5;
+      color: #1E1912;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .num-fa { font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #EDE2C8;
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(125, 66, 13, 0.05);
+    }
+    .card-warm {
+      background: linear-gradient(145deg, #FFF9E4 0%, #FFFDF5 100%);
+      border: 1px solid #F3DC96;
+      border-radius: 18px;
+      box-shadow: 0 3px 12px rgba(201, 123, 5, 0.08);
+    }
+    .sun-btn {
+      background: linear-gradient(180deg, #F7BE2E 0%, #E89D0C 100%);
+      color: #1E1912;
+      font-weight: 700;
+      border: 1px solid #D98E04;
+      box-shadow: 0 2px 6px rgba(201, 123, 5, 0.22);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .sun-btn:active { transform: scale(0.97); filter: brightness(0.95); }
+    .sun-input {
+      background: #FFFDF7;
+      border: 1.5px solid #E2D5B8;
+      border-radius: 12px;
+      color: #1E1912;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      width: 100%;
+    }
+    .sun-input:focus {
+      outline: none;
+      border-color: #E89D0C;
+      box-shadow: 0 0 0 3px rgba(247, 190, 46, 0.22);
+      background: #FFFFFF;
+    }
+    .nav-item.active {
+      color: #B46804;
+    }
+    .nav-item.active .nav-pill {
+      background: #FEF3C7;
+      color: #B46804;
+    }
+    .appliance-photo {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid #EFE4C8;
+      background: #FBF6E8;
+      flex-shrink: 0;
+    }
+    .appliance-card.disabled-item {
+      opacity: 0.58;
+      background: #FAF8F2;
+    }
+    .appliance-card.disabled-item .appliance-photo {
+      filter: grayscale(40%);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #DFD5BF;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+    .toggle-switch.on {
+      background: #E89D0C;
+    }
+    .toggle-switch.on::after {
+      transform: translateX(-20px);
+    }
+    .badge-ok { background: #E7F6EC; color: #166534; border: 1px solid #BBF7D0; }
+    .badge-warn { background: #FFF1E6; color: #9A3412; border: 1px solid #FED7AA; }
+    .badge-err { background: #FEECEC; color: #991B1B; border: 1px solid #FECACA; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Print / PDF Styles */
+    @media print {
+      body { background: #FFFFFF !important; }
+      header, nav, .no-print, #sticky-summary, #toast-box, #modal-backdrop { display: none !important; }
+      main { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
+      .tab-section { display: none !important; }
+      #tab-report { display: block !important; }
+      .card, .card-warm { box-shadow: none !important; border: 1px solid #D6C7A9 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-32 md:pb-24">
+
+  <!-- Top Android App Bar -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF5]/95 backdrop-blur-md border-b border-[#EDE2C8] no-print">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 border border-amber-500/40 flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="sun" class="w-6 h-6 text-[#1E1912]"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-ink-900 truncate">خورشیدسنج</h1>
+            <span class="hidden sm:inline-block text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">نسخه حرفه‌ای</span>
+          </div>
+          <p class="text-[11px] text-ink-500 truncate">ماشین حساب جامع برق خورشیدی • <span dir="ltr">@barghpro.solar</span></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-save" type="button" class="h-9 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-ink-900 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="bookmark-plus" class="w-4 h-4 text-amber-700"></i>
+          <span class="hidden sm:inline">ذخیره</span>
+        </button>
+        <button id="btn-print-top" type="button" class="h-9 px-3 rounded-xl sun-btn text-xs flex items-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>گزارش PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- System Mode & Quick City Strip -->
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-5 pb-2.5 flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar">
+      <div class="flex items-center gap-1 bg-ink-100/90 p-1 rounded-xl shrink-0" role="group" aria-label="نوع سیستم">
+        <button data-mode="offgrid" class="mode-btn px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-ink-900 shadow-sm">آفگرید (مستقل)</button>
+        <button data-mode="hybrid" class="mode-btn px-3 py-1 rounded-lg text-xs font-bold transition text-ink-500">هیبرید</button>
+        <button data-mode="ongrid" class="mode-btn px-3 py-1 rounded-lg text-xs font-bold transition text-ink-500">آنگرید (متصل)</button>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-700"></i>
+        <select id="top-city-select" class="bg-white border border-[#E2D5B8] rounded-xl text-xs font-bold text-ink-900 px-2.5 py-1.5 focus:outline-none focus:border-amber-500">
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto px-3.5 sm:px-5 pt-4 space-y-4">
+
+    <!-- ================= TAB 1: LOADS & APPLIANCES ================= -->
+    <section id="tab-loads" class="tab-section space-y-4">
+      <!-- Intro / Quick Templates Card -->
+      <div class="card-warm p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-ink-900 flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-600"></i>
+              لیست مصرف‌کننده‌ها و بار روزانه
+            </h2>
+            <p class="text-xs text-ink-500 mt-0.5">هر دستگاه را فعال یا تنظیم کنید؛ همه اعداد به‌صورت واقعی و پیش‌فرض پر شده‌اند.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-add-appliance" type="button" class="sun-btn px-3 py-2 rounded-xl text-xs flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              افزودن دستگاه دلخواه
+            </button>
+          </div>
+        </div>
+        <!-- Preset Profiles -->
+        <div class="flex items-center gap-2 mt-3 overflow-x-auto hide-scrollbar pb-1">
+          <span class="text-[11px] font-bold text-ink-500 shrink-0">الگوی آماده:</span>
+          <button data-preset="villa" class="preset-btn shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-amber-200 hover:bg-amber-50 text-ink-900 transition">باغ / ویلا کوچک</button>
+          <button data-preset="home" class="preset-btn shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 transition">خانه معمولی</button>
+          <button data-preset="ac_home" class="preset-btn shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-amber-200 hover:bg-amber-50 text-ink-900 transition">خانه با کولر گازی</button>
+          <button data-preset="office" class="preset-btn shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-amber-200 hover:bg-amber-50 text-ink-900 transition">دفتر / مغازه</button>
+          <button id="btn-reset-defaults" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-ink-100 hover:bg-ink-200 text-ink-700 transition flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> پیش‌فرض‌ها
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter + Simultaneity Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-1.5">
+          <button data-filter="all" class="filter-btn text-xs font-bold px-3 py-1.5 rounded-xl bg-ink-900 text-white">همه (<span id="count-all" class="num-fa">0</span>)</button>
+          <button data-filter="active" class="filter-btn text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-ink-200 text-ink-700">فعال (<span id="count-active" class="num-fa">0</span>)</button>
+        </div>
+        <div class="flex items-center gap-2 bg-white border border-ink-200 rounded-xl px-3 py-1.5">
+          <label for="sim-factor" class="text-[11px] font-bold text-ink-700">ضریب همزمانی:</label>
+          <input id="sim-factor" type="number" min="0.2" max="1" step="0.05" value="0.75" class="w-16 text-center text-xs font-bold bg-amber-50 border border-amber-200 rounded-lg py-0.5 num-fa" />
+        </div>
+      </div>
+
+      <!-- Appliances Grid -->
+      <div id="appliances-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ================= TAB 2: SYSTEM SIZING & 24H SIM ================= -->
+    <section id="tab-sizing" class="tab-section hidden space-y-4">
+      <!-- Main KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="sizing-kpi-grid"></div>
+
+      <!-- Settings Panels -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Sun & Panel Settings -->
+        <div class="card p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="sun-medium" class="w-4 h-4 text-amber-600"></i>
+            تنظیمات تابش و پنل خورشیدی
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ساعت آفتاب مؤثر (PSH)</label>
+              <input id="inp-psh" type="number" step="0.1" min="2" max="8" value="5.1" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">توان هر پنل (W)</label>
+              <select id="inp-panel-watt" class="sun-input num-fa font-bold">
+                <option value="100">100 W (کوچک)</option>
+                <option value="200">200 W</option>
+                <option value="330">330 W</option>
+                <option value="450">450 W</option>
+                <option value="550" selected>550 W (پرفروش)</option>
+                <option value="580">580 W</option>
+                <option value="610">610 W</option>
+                <option value="660">660 W</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">راندمان کل سیستم (%)</label>
+              <input id="inp-pr" type="number" step="1" min="50" max="92" value="72" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ضریب اطمینان زمستان</label>
+              <select id="inp-winter-margin" class="sun-input font-bold">
+                <option value="1">عادی (سالانه)</option>
+                <option value="1.15" selected>۱۵٪ حاشیه اطمینان</option>
+                <option value="1.3">۳۰٪ (طراحی زمستانه)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">Vmp پنل (ولت)</label>
+              <input id="inp-vmp" type="number" step="0.1" value="41.8" class="sun-input num-fa" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">Voc پنل (ولت)</label>
+              <input id="inp-voc" type="number" step="0.1" value="49.8" class="sun-input num-fa" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">Imp پنل (آمپر)</label>
+              <input id="inp-imp" type="number" step="0.1" value="13.16" class="sun-input num-fa" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">Isc پنل (آمپر)</label>
+              <input id="inp-isc" type="number" step="0.1" value="13.98" class="sun-input num-fa" />
+            </div>
+          </div>
+          <div class="pt-1 flex items-center justify-between text-xs text-ink-500 bg-sun-100/70 rounded-xl px-3 py-2 border border-amber-200/70">
+            <span>مساحت تقریبی سقف مورد نیاز:</span>
+            <strong id="out-roof-area" class="text-ink-900 num-fa">0 m²</strong>
+          </div>
+        </div>
+
+        <!-- Battery & Inverter Settings -->
+        <div class="card p-4 space-y-3" id="battery-settings-card">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="battery-charging" class="w-4 h-4 text-emerald-700"></i>
+            تنظیمات باتری و اینورتر
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ولتاژ بانک باتری</label>
+              <select id="inp-sys-volt" class="sun-input font-bold num-fa">
+                <option value="12">12 V (سیستم کوچک)</option>
+                <option value="24" selected>24 V (خانگی متوسط)</option>
+                <option value="48">48 V (استاندارد حرفه‌ای)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">تکنولوژی باتری</label>
+              <select id="inp-batt-tech" class="sun-input font-bold">
+                <option value="lifepo4" selected>لیتیوم LiFePO4 (DoD 85%)</option>
+                <option value="gel">ژل GEL (DoD 55%)</option>
+                <option value="agm">AGM (DoD 50%)</option>
+                <option value="tubular">اسیدی تیوبولار (DoD 50%)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ولتاژ هر باتری (V)</label>
+              <select id="inp-batt-unit-v" class="sun-input num-fa font-bold">
+                <option value="12" selected>12 V</option>
+                <option value="24">24 V</option>
+                <option value="48">48 V</option>
+                <option value="2">2 V (سلول)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ظرفیت هر باتری (Ah)</label>
+              <select id="inp-batt-unit-ah" class="sun-input num-fa font-bold">
+                <option value="65">65 Ah</option>
+                <option value="100" selected>100 Ah</option>
+                <option value="150">150 Ah</option>
+                <option value="200">200 Ah</option>
+                <option value="280">280 Ah</option>
+                <option value="300">300 Ah</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">روز پشتیبانی (Autonomy)</label>
+              <input id="inp-autonomy" type="number" step="0.25" min="0.25" max="7" value="1" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">راندمان اینورتر (%)</label>
+              <input id="inp-inv-eff" type="number" min="75" max="98" value="92" class="sun-input num-fa font-bold" />
+            </div>
+          </div>
+          <!-- Inverter Summary Pill -->
+          <div class="bg-sun-100/80 border border-amber-200 rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-ink-700">اینورتر پیشنهادی (حداقل):</span>
+              <strong id="out-inv-rec" class="text-ink-900 num-fa">—</strong>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-ink-700">حداکثر جریان شارژ کنترلر MPPT:</span>
+              <strong id="out-mppt-rec" class="text-ink-900 num-fa">—</strong>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-ink-700">مدت کارکرد باتری در قطع برق:</span>
+              <strong id="out-batt-runtime" class="text-emerald-800 num-fa">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 24-Hour Simulation Chart -->
+      <div class="card p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-amber-600"></i>
+              شبیه‌سازی ۲۴ ساعته تولید، مصرف و شارژ باتری (SOC)
+            </h3>
+            <p class="text-[11px] text-ink-500">مزیت ویژه نسبت به SolarCT: مشاهده دقیق افت و شارژ باتری در هر ساعت شبانه‌روز</p>
+          </div>
+          <span id="sim-health-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full badge-ok shrink-0">پایدار</span>
+        </div>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="chart-24h"></canvas>
+        </div>
+      </div>
+
+      <!-- Battery Technology Quick Comparison -->
+      <div class="card p-4 overflow-x-auto">
+        <h3 class="text-sm font-extrabold text-ink-900 mb-2 flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-amber-600"></i>
+          مقایسه فنی گزینه‌های باتری برای مصرف فعلی شما
+        </h3>
+        <table class="w-full text-xs text-right border-collapse min-w-[380px]">
+          <thead>
+            <tr class="border-b border-ink-200 text-ink-500">
+              <th class="py-2 px-2">نوع باتری</th>
+              <th class="py-2 px-2">عمق دشارژ مجاز</th>
+              <th class="py-2 px-2">عمر چرخه‌ای</th>
+              <th class="py-2 px-2">ظرفیت مورد نیاز (Ah)</th>
+              <th class="py-2 px-2">تعداد باتری</th>
+            </tr>
+          </thead>
+          <tbody id="batt-compare-body" class="divide-y divide-ink-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: ARRAY WIRING, TILT & MONTHLY ================= -->
+    <section id="tab-array" class="tab-section hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Series/Parallel & Cold Weather Voc Check -->
+        <div class="card p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="git-merge" class="w-4 h-4 text-amber-600"></i>
+            چیدمان سری و موازی پنل‌ها + چک ولتاژ سرما
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">حداقل ولتاژ MPPT (V)</label>
+              <input id="inp-mppt-min" type="number" value="120" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">حداکثر ولتاژ Voc مجاز (V)</label>
+              <input id="inp-mppt-max" type="number" value="450" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">سردترین دمای شهر (°C)</label>
+              <input id="inp-min-temp" type="number" value="-8" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ضریب دمایی Voc (%/°C)</label>
+              <input id="inp-temp-coeff" type="number" step="0.01" value="-0.28" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">تعداد پنل در هر سری</label>
+              <input id="inp-series-count" type="number" min="1" max="24" value="4" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">تعداد رشته موازی</label>
+              <input id="inp-parallel-count" type="number" min="1" max="20" value="2" class="sun-input num-fa font-bold" />
+            </div>
+          </div>
+
+          <div id="mppt-check-box" class="rounded-xl p-3 text-xs space-y-1.5 border"></div>
+
+          <button id="btn-auto-string" type="button" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-ink-900 font-bold text-xs transition flex items-center justify-center gap-1.5">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+            پیشنهاد خودکار بهترین چیدمان سری/موازی
+          </button>
+
+          <!-- Visual String Diagram -->
+          <div class="bg-sun-50 border border-ink-200 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-ink-500 mb-2">شماتیک آرایه پنل‌ها (<span id="diagram-label" class="num-fa">4S × 2P</span>)</div>
+            <div id="string-diagram" class="space-y-2 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Orientation & Tilt Calculator -->
+        <div class="card p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="compass" class="w-4 h-4 text-amber-600"></i>
+            زاویه شیب (Tilt) و جهت بهینه نصب
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">عرض جغرافیایی (°N)</label>
+              <input id="inp-lat" type="number" step="0.1" min="20" max="42" value="35.7" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">جهت نصب پیشنهادی</label>
+              <div class="sun-input bg-amber-50 font-bold text-amber-900 flex items-center justify-center">جنوب دقیق (۱۸۰°)</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-sun-100/80 border border-amber-200 rounded-xl p-3">
+              <div class="text-[11px] text-ink-500 font-bold">سالانه (ثابت)</div>
+              <div id="tilt-annual" class="text-xl font-extrabold text-ink-900 num-fa mt-1">31°</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <div class="text-[11px] text-ink-500 font-bold">تابستان</div>
+              <div id="tilt-summer" class="text-xl font-extrabold text-amber-700 num-fa mt-1">21°</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+              <div class="text-[11px] text-ink-500 font-bold">زمستان</div>
+              <div id="tilt-winter" class="text-xl font-extrabold text-sky-800 num-fa mt-1">51°</div>
+            </div>
+          </div>
+
+          <!-- Simple Tilt Visual SVG (clean geometry) -->
+          <div class="bg-sun-50 border border-ink-200 rounded-xl p-4 flex items-center justify-around gap-4">
+            <svg viewBox="0 0 180 100" class="w-44 h-24 shrink-0" aria-label="زاویه نصب پنل">
+              <line x1="15" y1="84" x2="165" y2="84" stroke="#B5A68E" stroke-width="3" stroke-linecap="round"/>
+              <path id="svg-tilt-arc" d="M 65 84 A 25 25 0 0 0 58 68" fill="none" stroke="#E89D0C" stroke-width="2.5"/>
+              <line id="svg-panel-line" x1="40" y1="84" x2="128" y2="34" stroke="#1E1912" stroke-width="6" stroke-linecap="round"/>
+              <line id="svg-panel-top" x1="40" y1="84" x2="128" y2="34" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="145" cy="24" r="10" fill="#FBBF24"/>
+              <text id="svg-tilt-text" x="72" y="75" font-size="11" font-weight="bold" fill="#9E5808">31°</text>
+            </svg>
+            <div class="text-xs text-ink-700 space-y-1.5">
+              <p>برای حداکثر تولید سالانه، پنل‌ها باید رو به <strong>جنوب</strong> با شیب <strong id="tilt-text-inline" class="num-fa">۳۱°</strong> نصب شوند.</p>
+              <p class="text-[11px] text-ink-500">فاصله پیشنهادی بین دو ردیف پنل (جلوگیری از سایه زمستان): <strong id="row-spacing-out" class="text-ink-900 num-fa">—</strong></p>
+            </div>
+          </div>
+
+          <div class="bg-white border border-ink-200 rounded-xl p-3 text-xs space-y-1">
+            <div class="flex justify-between"><span class="text-ink-500">تولید روزانه تخمینی:</span><strong id="prod-daily" class="num-fa">—</strong></div>
+            <div class="flex justify-between"><span class="text-ink-500">تولید ماهانه تخمینی:</span><strong id="prod-monthly" class="num-fa">—</strong></div>
+            <div class="flex justify-between"><span class="text-ink-500">تولید سالانه تخمینی:</span><strong id="prod-annual" class="text-emerald-800 num-fa">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monthly Production Chart -->
+      <div class="card p-4">
+        <h3 class="text-sm font-extrabold text-ink-900 mb-2 flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-600"></i>
+          تولید ماهانه تخمینی انرژی (kWh) بر اساس تابش شهر انتخاب‌شده
+        </h3>
+        <div class="relative h-64 sm:h-72 w-full">
+          <canvas id="chart-monthly"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: WIRE GAUGE & WATER PUMP ================= -->
+    <section id="tab-tools" class="tab-section hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Wire Gauge Calculator -->
+        <div class="card p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="cable" class="w-4 h-4 text-amber-600"></i>
+            محاسبه سایز کابل و افت ولتاژ (mm² / AWG / SWG)
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ولتاژ مدار (V)</label>
+              <input id="wire-volt" type="number" value="24" min="5" max="1000" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">جریان عبوری (A)</label>
+              <input id="wire-amp" type="number" value="40" min="0.5" max="500" step="0.5" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">طول مسیر یکطرفه (متر)</label>
+              <input id="wire-len" type="number" value="6" min="0.5" max="500" step="0.5" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">حداکثر افت ولتاژ مجاز (%)</label>
+              <input id="wire-drop-max" type="number" value="2" min="0.5" max="10" step="0.5" class="sun-input num-fa font-bold" />
+            </div>
+            <div class="col-span-2">
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">جنس هادی کابل</label>
+              <select id="wire-mat" class="sun-input font-bold">
+                <option value="copper" selected>مس (استاندارد خورشیدی — ρ = 0.0175)</option>
+                <option value="aluminum">آلومینیوم (ρ = 0.0282)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-warm p-3.5 space-y-2">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white rounded-xl p-2 border border-amber-200">
+                <div class="text-[10px] text-ink-500 font-bold">سایز متریک</div>
+                <div id="wire-out-mm2" class="text-lg font-extrabold text-amber-700 num-fa">—</div>
+              </div>
+              <div class="bg-white rounded-xl p-2 border border-amber-200">
+                <div class="text-[10px] text-ink-500 font-bold">معادل AWG</div>
+                <div id="wire-out-awg" class="text-lg font-extrabold text-ink-900 num-fa">—</div>
+              </div>
+              <div class="bg-white rounded-xl p-2 border border-amber-200">
+                <div class="text-[10px] text-ink-500 font-bold">معادل SWG</div>
+                <div id="wire-out-swg" class="text-lg font-extrabold text-ink-900 num-fa">—</div>
+              </div>
+            </div>
+            <div class="text-xs space-y-1 pt-1">
+              <div class="flex justify-between"><span class="text-ink-500">افت ولتاژ واقعی با کابل پیشنهادی:</span><strong id="wire-out-drop" class="num-fa">—</strong></div>
+              <div class="flex justify-between"><span class="text-ink-500">تلفات توان در کابل:</span><strong id="wire-out-loss" class="num-fa">—</strong></div>
+            </div>
+          </div>
+          <p class="text-[11px] text-ink-500">نکته: برای مسیر پنل تا اینورتر، بهتر است افت ولتاژ زیر ۲٪ و برای باتری تا اینورتر زیر ۱.۵٪ باشد.</p>
+        </div>
+
+        <!-- Solar Water Pump Calculator -->
+        <div class="card p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="droplets" class="w-4 h-4 text-sky-600"></i>
+            ماشین حساب پمپ آب خورشیدی
+          </h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">دبی مورد نیاز (مترمکعب/ساعت)</label>
+              <input id="pump-flow" type="number" value="6" min="0.5" max="200" step="0.5" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ارتفاع کل / هد (متر)</label>
+              <input id="pump-head" type="number" value="45" min="1" max="300" step="1" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ساعت کارکرد در روز</label>
+              <input id="pump-hours" type="number" value="5" min="1" max="12" step="0.5" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">راندمان پمپ و موتور (%)</label>
+              <input id="pump-eff" type="number" value="55" min="25" max="85" step="1" class="sun-input num-fa font-bold" />
+            </div>
+          </div>
+
+          <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-white rounded-xl p-2.5 border border-sky-200">
+                <div class="text-[10px] text-ink-500 font-bold">توان الکتریکی پمپ</div>
+                <div id="pump-out-kw" class="text-lg font-extrabold text-sky-800 num-fa">—</div>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-sky-200">
+                <div class="text-[10px] text-ink-500 font-bold">قدرت به اسب بخار</div>
+                <div id="pump-out-hp" class="text-lg font-extrabold text-ink-900 num-fa">—</div>
+              </div>
+            </div>
+            <div class="text-xs space-y-1 pt-1">
+              <div class="flex justify-between"><span class="text-ink-500">حجم آب پمپاژ شده در روز:</span><strong id="pump-out-daily-m3" class="num-fa">—</strong></div>
+              <div class="flex justify-between"><span class="text-ink-500">انرژی مصرفی روزانه پمپ:</span><strong id="pump-out-kwh" class="num-fa">—</strong></div>
+              <div class="flex justify-between"><span class="text-ink-500">آرایه پنل پیشنهادی درایو VFD:</span><strong id="pump-out-panels" class="text-emerald-800 num-fa">—</strong></div>
+            </div>
+          </div>
+          <p class="text-[11px] text-ink-500">هد کل شامل ارتفاع عمودی چاه تا مخزن به‌اضافه افت اصطکاک لوله (حدود ۱۰٪ طول لوله) است.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: REPORT, SAVED PROJECTS & ROI ================= -->
+    <section id="tab-report" class="tab-section hidden space-y-4">
+      <!-- Printable Technical Report -->
+      <div class="card p-5 space-y-4" id="printable-report">
+        <div class="flex items-start justify-between border-b border-ink-200 pb-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-ink-900">گزارش فنی طراحی سیستم برق خورشیدی</h2>
+            <p class="text-xs text-ink-500 mt-0.5">پروژه: <strong id="rep-project-name" class="text-ink-900">خانه معمولی</strong> • شهر: <strong id="rep-city" class="text-ink-900">—</strong> • تاریخ: <span id="rep-date" class="num-fa">—</span></p>
+          </div>
+          <div class="text-left">
+            <div class="text-sm font-extrabold text-amber-700">برق پرو | خورشیدسنج</div>
+            <div class="text-[11px] text-ink-500" dir="ltr">@barghpro.solar</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center" id="rep-summary-cards"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="bg-sun-50 rounded-xl p-3 border border-ink-200 space-y-1.5">
+            <div class="font-extrabold text-ink-900 mb-1">مشخصات تجهیزات پیشنهادی</div>
+            <div id="rep-equipment-list" class="space-y-1"></div>
+          </div>
+          <div class="bg-sun-50 rounded-xl p-3 border border-ink-200 space-y-1.5">
+            <div class="font-extrabold text-ink-900 mb-1">نصب، چیدمان و سیم‌کشی</div>
+            <div id="rep-install-list" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <div class="font-extrabold text-xs text-ink-900 mb-1.5">ریز مصرف‌کننده‌های فعال</div>
+          <table class="w-full text-xs text-right border-collapse">
+            <thead>
+              <tr class="border-b border-ink-200 text-ink-500">
+                <th class="py-1.5 px-2">دستگاه</th>
+                <th class="py-1.5 px-2">تعداد</th>
+                <th class="py-1.5 px-2">توان (W)</th>
+                <th class="py-1.5 px-2">ساعت کار</th>
+                <th class="py-1.5 px-2">مصرف روزانه (Wh)</th>
+              </tr>
+            </thead>
+            <tbody id="rep-loads-body" class="divide-y divide-ink-100"></tbody>
+          </table>
+        </div>
+
+        <p class="text-[11px] text-ink-500 border-t border-ink-100 pt-2">
+          توضیح: تمامی اعداد این گزارش تقریبی (حدودی) و بر اساس داده‌های تابش میانگین و ضرایب استاندارد طراحی محاسبه شده‌اند. پیش از خرید نهایی، بازرسی محل و بررسی سایه‌زنی توصیه می‌شود.
+        </p>
+
+        <div class="flex flex-wrap gap-2 no-print">
+          <button id="btn-print-report" type="button" class="sun-btn px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            چاپ / ذخیره به عنوان PDF
+          </button>
+          <button id="btn-copy-summary" type="button" class="px-4 py-2 rounded-xl bg-ink-100 hover:bg-ink-200 text-ink-900 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            کپی خلاصه متنی
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable ROI & Cost Calculator (no invented prices!) -->
+      <div class="card p-4 space-y-3 no-print">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="calculator" class="w-4 h-4 text-amber-600"></i>
+            برآورد اقتصادی و بازگشت سرمایه (ورودی دلخواه)
+          </h3>
+          <span class="text-[10px] font-bold bg-ink-100 text-ink-700 px-2.5 py-1 rounded-full">قیمت‌ها را بر اساس استعلام روز وارد کنید</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-ink-500 block mb-1">هزینه کل سیستم (میلیون تومان)</label>
+            <input id="roi-cost" type="number" placeholder="مثلاً استعلام روز را بزنید" class="sun-input num-fa font-bold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-ink-500 block mb-1">ارزش هر کیلووات‌ساعت (تومان)</label>
+            <input id="roi-tariff" type="number" placeholder="مثلاً نرخ فروش یا صرفه‌جویی" class="sun-input num-fa font-bold" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-ink-500 block mb-1">رشد سالانه تعرفه برق (%)</label>
+            <input id="roi-inflation" type="number" value="25" min="0" max="100" class="sun-input num-fa font-bold" />
+          </div>
+        </div>
+        <div id="roi-result-box" class="bg-sun-50 border border-ink-200 rounded-xl p-3 text-xs text-ink-700">
+          برای محاسبه دقیق دوره بازگشت سرمایه، هزینه کل سیستم و ارزش هر کیلووات‌ساعت برق را وارد کنید (تولید سالانه شما: <strong id="roi-annual-kwh" class="num-fa text-ink-900">—</strong>).
+        </div>
+      </div>
+
+      <!-- Saved Projects List -->
+      <div class="card p-4 space-y-3 no-print">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-ink-900 flex items-center gap-2">
+            <i data-lucide="folder-open" class="w-4 h-4 text-amber-600"></i>
+            پروژه‌های ذخیره‌شده (نامحدود)
+          </h3>
+          <button id="btn-save-project-inline" type="button" class="text-xs font-bold text-amber-700 hover:underline flex items-center gap-1">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> ذخیره وضعیت فعلی
+          </button>
+        </div>
+        <div id="saved-projects-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Live Summary Pill (Loads Tab) -->
+  <div id="sticky-summary" class="fixed bottom-[68px] left-0 right-0 z-30 px-3 no-print pointer-events-none">
+    <div class="max-w-3xl mx-auto bg-[#1E1912] text-[#FFFDF5] rounded-2xl shadow-lg border border-amber-500/30 px-3.5 py-2.5 flex items-center justify-between gap-2 pointer-events-auto">
+      <div class="flex items-center gap-3 sm:gap-5 overflow-x-auto hide-scrollbar">
+        <div>
+          <div class="text-[10px] text-amber-300/90">مصرف روزانه</div>
+          <div class="text-sm font-extrabold num-fa"><span id="pill-wh">0</span> <span class="text-[10px] font-normal">Wh</span></div>
+        </div>
+        <div class="w-px h-6 bg-white/15"></div>
+        <div>
+          <div class="text-[10px] text-amber-300/90">توان همزمان</div>
+          <div class="text-sm font-extrabold num-fa"><span id="pill-peak">0</span> <span class="text-[10px] font-normal">W</span></div>
+        </div>
+        <div class="w-px h-6 bg-white/15 hidden sm:block"></div>
+        <div class="hidden sm:block">
+          <div class="text-[10px] text-amber-300/90">اوج راه‌اندازی</div>
+          <div class="text-sm font-extrabold num-fa"><span id="pill-surge">0</span> <span class="text-[10px] font-normal">W</span></div>
+        </div>
+      </div>
+      <button id="btn-go-sizing" type="button" class="shrink-0 sun-btn px-3 py-1.5 rounded-xl text-xs flex items-center gap-1">
+        <span>نتیجه طراحی</span>
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Android Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#EDE2C8] no-print">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 h-[62px]">
+      <button data-tab="loads" class="nav-item active flex flex-col items-center justify-center gap-0.5 text-ink-500">
+        <span class="nav-pill px-3 py-0.5 rounded-full transition"><i data-lucide="plug-zap" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">مصرف</span>
+      </button>
+      <button data-tab="sizing" class="nav-item flex flex-col items-center justify-center gap-0.5 text-ink-500">
+        <span class="nav-pill px-3 py-0.5 rounded-full transition"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">طراحی</span>
+      </button>
+      <button data-tab="array" class="nav-item flex flex-col items-center justify-center gap-0.5 text-ink-500">
+        <span class="nav-pill px-3 py-0.5 rounded-full transition"><i data-lucide="compass" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">چیدمان</span>
+      </button>
+      <button data-tab="tools" class="nav-item flex flex-col items-center justify-center gap-0.5 text-ink-500">
+        <span class="nav-pill px-3 py-0.5 rounded-full transition"><i data-lucide="wrench" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">کابل و پمپ</span>
+      </button>
+      <button data-tab="report" class="nav-item flex flex-col items-center justify-center gap-0.5 text-ink-500">
+        <span class="nav-pill px-3 py-0.5 rounded-full transition"><i data-lucide="file-text" class="w-5 h-5"></i></span>
+        <span class="text-[10px] font-bold">گزارش</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Backdrop (Custom Appliance / Save Project) -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] hidden items-center justify-center p-4 no-print">
+    <!-- Add Custom Appliance Modal -->
+    <div id="modal-add" class="card w-full max-w-md p-5 space-y-3 hidden">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-ink-900">افزودن مصرف‌کننده دلخواه</h3>
+        <button type="button" class="modal-close p-1 rounded-lg hover:bg-ink-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-bold text-ink-500 block mb-1">نام دستگاه</label>
+          <input id="new-app-name" type="text" placeholder="مثلاً: دوربین مداربسته حیاط" class="sun-input font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-ink-500 block mb-1">توان مصرفی (W)</label>
+            <input id="new-app-watt" type="number" value="100" min="1" class="sun-input num-fa font-bold" />
+          </div>
+          <div>
+            <label class="font-bold text-ink-500 block mb-1">تعداد</label>
+            <input id="new-app-qty" type="number" value="1" min="1" class="sun-input num-fa font-bold" />
+          </div>
+          <div>
+            <label class="font-bold text-ink-500 block mb-1">ساعت کار در روز</label>
+            <input id="new-app-hours" type="number" value="4" min="0.1" max="24" step="0.1" class="sun-input num-fa font-bold" />
+          </div>
+          <div>
+            <label class="font-bold text-ink-500 block mb-1">ضریب راه‌اندازی (Surge)</label>
+            <input id="new-app-surge" type="number" value="1" min="1" max="6" step="0.5" class="sun-input num-fa font-bold" />
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="btn-confirm-add-app" type="button" class="flex-1 sun-btn py-2.5 rounded-xl text-xs">اضافه کردن به لیست</button>
+        <button type="button" class="modal-close px-4 py-2.5 rounded-xl bg-ink-100 text-ink-700 text-xs font-bold">انصراف</button>
+      </div>
+    </div>
+
+    <!-- Save Project Modal -->
+    <div id="modal-save" class="card w-full max-w-sm p-5 space-y-3 hidden">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-ink-900">ذخیره پروژه جدید</h3>
+        <button type="button" class="modal-close p-1 rounded-lg hover:bg-ink-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="text-xs">
+        <label class="font-bold text-ink-500 block mb-1">نام پروژه</label>
+        <input id="save-project-name" type="text" placeholder="مثلاً: ویلا دماوند" class="sun-input font-bold" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="btn-confirm-save" type="button" class="flex-1 sun-btn py-2.5 rounded-xl text-xs">ذخیره در حافظه</button>
+        <button type="button" class="modal-close px-4 py-2.5 rounded-xl bg-ink-100 text-ink-700 text-xs font-bold">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none no-print"></div>
+
+  <script>
+    // Embedded real product photography icons (inlined as base64 data URIs)
+    const ICONS = {
+      fridge: "data:image/jpeg;base64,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",
+      tv: "data:image/jpeg;base64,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",
+      led: "data:image/jpeg;base64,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",
+      ac_split: "data:image/jpeg;base64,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",
+      cooler: "data:image/jpeg;base64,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",
+      pump: "data:image/jpeg;base64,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",
+      washer: "data:image/jpeg;base64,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",
+      laptop: "data:image/jpeg;base64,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",
+      router: "data:image/jpeg;base64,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",
+      fan: "data:image/jpeg;base64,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",
+      kettle: "data:image/jpeg;base64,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",
+      charger: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCACgAKADASIAAhEBAxEB/8QAHAAAAgMBAQEBAAAAAAAAAAAAAQIABQYEAwcI/8QAPhAAAQQBAQUFBgIFDQAAAAAAAQACAxEEBQYSITFBE1FhcaEUIjKBkbEHchUzNVPBIyU0Q1JiY4KissLR8P/EABgBAQEBAQEAAAAAAAAAAAAAAAABAgME/8QAHBEBAQACAwEBAAAAAAAAAAAAAAECERIhMUFR/9oADAMBAAIRAxEAPwD9BKI0pS87YKUjSiKVRMhVoAgmQpFBBNSFIFQTUhSBSgnpAhAqBCakCECIFOQlIQKUrk5CBCDvUpFRVkKQpMggWlKTKIEUpMggVRMhSi7BCkVChspCFJlCgVAhFQopSlpOgiEKUjgvQhKQg76QTUhSqBSiNKUgFIUmpBAqiJUpAKUpMWO3S4imjqUGNMjSWNcR31V/VNULSFJy0jmCPNCkCUgnIQIQIUKTkJSEXZaUKZAqKUpSnpKQg7qQToKslURpTmgABceAJ8k4heefDzTN5cCQOgCcOI635rcw/UtBsDR8RJXo1rW8gAkfI4MJDQT0Hes9l7QBpLW8COFLepEaRzw0WTS5ps6GIcXArG5GtTSE7pK4JMmaU8XFTZpqMrV8eOR0jBb+8kn6Ly0zWBlZnYPFbwJafEdFlnNcRZK6MaU4c7MhjQ50fvAHkVm1ZG6IQIWd0fVM3K1dkc8kTonwmQsjApnPgTzvh6rRlc5dtWaIUCnKVVClBMgUCoEJkCiu1BFREBSuIRQQejeDQs/g7abOZudkYePrOH7VjyGKSN7+zLXDpbqB+RWgHwrGax+GmzOpZM2U3FyMDMmdvST4OS+IvPe5tljvmF2YbMU5tgggjgQsNruOG6tPXAOIdXmAVrtGwG6XpOJgsnmnbjxiMSzVvuA6mgBfkAsxr/7Uk/K3/aFMlisbG0dETQRcaC8HyeKzIp3n3SurTomZGfDDK0uY91OHeFWvk908V6NkfvfyO92nTcu/lSl8WN5jY+LjExYzIo3VZa2t759V0ELNbN6ZkQ6icySJ0MToQzdefec7q7v4+PctMViLSUhSekpVQpCFJiggUhKU5CVyDsKiKlIFUT0pSAt5fMooN5HzP3RXZhFjNof2o/8AI37BbNY7aEfzi/8AI37KVYo530FWz5IaeJ49y6NSk7Njj3Ko0vDmz3nNO86JkwhiYDW9L0vwBIUHqzLfPMYomOc+63QLN2rfSM72TOiyHsJETrIJ3fUqo2KawbSyCd1TYbHSOu63uQ9St1mYeHqUPZ5cMc7PHn9RxUk36t68eUu3WBF+tDG+HaWfsng2yxJ+McMpb3hjj/BZPaTQItLgbk6W+aO3hvZMia89eIceP1VXhT5rnBxydUHg10X2WuMTb6lj69hy0HP7In94C37qxZI1zA5pBaeoNhYHTszOYA6TOy2x/wBnMxQ5p/zNWp05xfC6aGOKKRo3t6F1xS+FdD/7irwhtbFyG8q92fENUfhg07cEgHd3hdQcuNmq1O3qSgSlBUtF0sFKQRtEFGktoglAQOfmioQeYF+SG9xrkV0l2yKx+0PDUH/kb9lry4Dmvne3OvafpeXIcvJY14aGiMG3EgdAOKZXSybZ/X5Q2J3FaD8MI4ptlZjKx72HLe8kCywiqcPovkWv7Sajqri3S8J0UZ/rJ+H0aF9b/BbtG7GNjmc92SyeQyOAo2SDYHUVQ+SzhlvJrLHUX2r7N6frQdk4+Q+DKeADk4rh79ct5vI0qVuzmu4DwMbOxsqMdZA6N32IWqyceOVzpGwNkkPOXGf2cnzFi/VVmS90PAZ2dD4TQB/rQXVzUOq4+0T58bscSJzY7Li3IYLJ80s+hyai+N+pafAHtu3tcN705rtyNQkaDWtQ/OEj/mqrJ1Auvf1ku8Iob/iVOlWul6Vi6XkGaWd/ZtHusEzmAn+8CeI8lbfp/FlhliwzEJom7744xQ3bqx6LBydnIbA1DKPc62NP0DV6aZlyQapjY7PZ8eKXfY+BnFzvdPOuXLqs3I0udOcw7Q9sS8yTW42fhAHLys+q1bJAeqxGRkezTwyD4uICssLVd8gO4Fcbl26SdNSHJwVXY+TvgcV2NdYVRbqIKKoITApEVR6BybeBHHiF5WpaDzzcZuTA6PtZ4bFb0EhYfqFiJPw40duQ+aPtjI4258jt9xPiTxK3RKQqWS+rLZ4xjdisGP4W35q20/SY8LEMET3Y9P7RksfNh633g9yu6UHBMZx7hbvqqvKOS1t5GGzLH72A0f8AtVGVquNBYfLqGKe57S4D6grRy4kTySx0kLz1idu+nL0VfkYGpEH2fVQR0E8Ad6tIXTmxxZXL1zB43rIHg6IWqmfWsV36vUsiXwhxSb/0lanK0vaJxO5maWfHsXg/dVk2z20UpPaaniNH+HAf4lZuazFnZMgzfBj6hK09Z3iJv05+i42ahDi6jDI7Ix4YoC50kMTbLjRAF8ybPILTHYvMk/pWpTvvmGANXRhbD4WM/fEW8883PNlYuV+NyT6yTsuXU8tk4Y6OJgprTzN9Sr7TceR5BIK1WNoUMQG7G0fJd8WnsZyCxxv1rlFfhQODRatI2kBerIA3kF6blLcjNdyloKWqyZS0tqWga1LS2igiUooFACgiUEEQJUUQKUKTKIFpSh3IqIBQClWiggBCBCZKUHSghaiAopVEBUQtS0BKCloIIoULUJQRRRBBFFLQtAUFEEEKCiCAoHkpaUoP/9k="
+    };
+
+    // Iranian cities approximate solar data (PSH kWh/m²/day, Latitude, Min Winter Temp °C)
+    const IRAN_CITIES = [
+      { id: 'tehran', name: 'تهران', psh: 5.1, lat: 35.7, minTemp: -6 },
+      { id: 'isfahan', name: 'اصفهان', psh: 5.6, lat: 32.6, minTemp: -7 },
+      { id: 'shiraz', name: 'شیراز', psh: 5.8, lat: 29.6, minTemp: -3 },
+      { id: 'yazd', name: 'یزد', psh: 6.1, lat: 31.9, minTemp: -4 },
+      { id: 'kerman', name: 'کرمان', psh: 6.0, lat: 30.3, minTemp: -8 },
+      { id: 'mashhad', name: 'مشهد', psh: 5.0, lat: 36.3, minTemp: -12 },
+      { id: 'tabriz', name: 'تبریز', psh: 4.8, lat: 38.1, minTemp: -15 },
+      { id: 'ahvaz', name: 'اهواز', psh: 5.4, lat: 31.3, minTemp: 2 },
+      { id: 'bandar', name: 'بندرعباس', psh: 5.6, lat: 27.2, minTemp: 8 },
+      { id: 'rasht', name: 'رشت', psh: 3.6, lat: 37.3, minTemp: -3 },
+      { id: 'zahedan', name: 'زاهدان', psh: 6.0, lat: 29.5, minTemp: -5 },
+      { id: 'hamedan', name: 'همدان', psh: 5.1, lat: 34.8, minTemp: -16 },
+      { id: 'qom', name: 'قم', psh: 5.5, lat: 34.6, minTemp: -5 },
+      { id: 'karaj', name: 'کرج', psh: 5.0, lat: 35.8, minTemp: -8 },
+    ];
+
+    const MONTHS_FA = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    // Relative seasonal insolation multipliers (Solar year starting Farvardin)
+    const MONTH_FACTORS = [1.05, 1.22, 1.32, 1.35, 1.28, 1.15, 0.98, 0.80, 0.66, 0.62, 0.72, 0.85];
+
+    const BATT_TECH = {
+      lifepo4: { label: 'لیتیوم LiFePO4', dod: 0.85, eff: 0.96, cycles: '۴۰۰۰ تا ۶۰۰۰ چرخه' },
+      gel:     { label: 'ژل GEL',          dod: 0.55, eff: 0.85, cycles: '۱۲۰۰ تا ۱۵۰۰ چرخه' },
+      agm:     { label: 'AGM',              dod: 0.50, eff: 0.86, cycles: '۶۰۰ تا ۱۰۰۰ چرخه' },
+      tubular: { label: 'اسیدی تیوبولار',  dod: 0.50, eff: 0.82, cycles: '۱۵۰۰ تا ۲۵۰۰ چرخه' },
+    };
+
+    const METRIC_CABLES = [
+      { mm2: 1.5, awg: '16', swg: '17' },
+      { mm2: 2.5, awg: '14', swg: '15' },
+      { mm2: 4,   awg: '12', swg: '13' },
+      { mm2: 6,   awg: '10', swg: '11' },
+      { mm2: 10,  awg: '8',  swg: '9' },
+      { mm2: 16,  awg: '6',  swg: '7' },
+      { mm2: 25,  awg: '4',  swg: '4' },
+      { mm2: 35,  awg: '2',  swg: '2' },
+      { mm2: 50,  awg: '1',  swg: '1' },
+      { mm2: 70,  awg: '2/0', swg: '3/0' },
+      { mm2: 95,  awg: '3/0', swg: '4/0' },
+      { mm2: 120, awg: '4/0', swg: '5/0' },
+      { mm2: 150, awg: '300 MCM', swg: '6/0' },
+    ];
+
+    function defaultAppliances() {
+      return [
+        { id: 'fridge',   name: 'یخچال و فریزر',     icon: 'fridge',   watt: 150,  qty: 1, hours: 24, duty: 0.45, surge: 3.5, enabled: true,  isNightBase: true },
+        { id: 'led',      name: 'لامپ LED روشنایی',  icon: 'led',      watt: 12,   qty: 8, hours: 6,  duty: 1.0,  surge: 1.0, enabled: true,  isNightBase: false },
+        { id: 'tv',       name: 'تلویزیون LED',      icon: 'tv',       watt: 90,   qty: 1, hours: 5,  duty: 1.0,  surge: 1.0, enabled: true,  isNightBase: false },
+        { id: 'cooler',   name: 'کولر آبی ۵۵۰۰',     icon: 'cooler',   watt: 350,  qty: 1, hours: 6,  duty: 1.0,  surge: 2.5, enabled: true,  isNightBase: false },
+        { id: 'ac_split', name: 'کولر گازی ۱۲۰۰۰',   icon: 'ac_split', watt: 1100, qty: 1, hours: 3,  duty: 0.75, surge: 2.0, enabled: false, isNightBase: false },
+        { id: 'pump',     name: 'پمپ آب ۱ اسب',      icon: 'pump',     watt: 750,  qty: 1, hours: 1,  duty: 1.0,  surge: 3.5, enabled: true,  isNightBase: false },
+        { id: 'washer',   name: 'ماشین لباسشویی',    icon: 'washer',   watt: 500,  qty: 1, hours: 1,  duty: 1.0,  surge: 2.0, enabled: false, isNightBase: false },
+        { id: 'laptop',   name: 'لپ‌تاپ و سیستم',     icon: 'laptop',   watt: 65,   qty: 1, hours: 4,  duty: 1.0,  surge: 1.0, enabled: true,  isNightBase: false },
+        { id: 'router',   name: 'مودم وای‌فای/دوربین', icon: 'router',  watt: 15,   qty: 1, hours: 24, duty: 1.0,  surge: 1.0, enabled: true,  isNightBase: true },
+        { id: 'fan',      name: 'پنکه ایستاده',      icon: 'fan',      watt: 55,   qty: 1, hours: 4,  duty: 1.0,  surge: 1.5, enabled: true,  isNightBase: false },
+        { id: 'kettle',   name: 'کتری برقی/چای‌ساز',  icon: 'kettle',   watt: 1500, qty: 1, hours: 0.25, duty: 1.0, surge: 1.0, enabled: true, isNightBase: false },
+        { id: 'charger',  name: 'شارژر موبایل/تبلت', icon: 'charger',  watt: 20,   qty: 2, hours: 2,  duty: 1.0,  surge: 1.0, enabled: true,  isNightBase: false },
+      ];
+    }
+
+    const PRESETS = {
+      villa: {
+        name: 'باغ / ویلا کوچک',
+        ids: { fridge: [true, 1, 24], led: [true, 6, 5], tv: [true, 1, 3], cooler: [false, 1, 5], ac_split: [false, 1, 2], pump: [true, 1, 0.8], washer: [false, 1, 1], laptop: [false, 1, 2], router: [true, 1, 24], fan: [true, 1, 4], kettle: [false, 1, 0.2], charger: [true, 2, 2] }
+      },
+      home: {
+        name: 'خانه معمولی',
+        ids: { fridge: [true, 1, 24], led: [true, 8, 6], tv: [true, 1, 5], cooler: [true, 1, 6], ac_split: [false, 1, 3], pump: [true, 1, 1], washer: [false, 1, 1], laptop: [true, 1, 4], router: [true, 1, 24], fan: [true, 1, 4], kettle: [true, 1, 0.25], charger: [true, 2, 2] }
+      },
+      ac_home: {
+        name: 'خانه با کولر گازی',
+        ids: { fridge: [true, 1, 24], led: [true, 10, 6], tv: [true, 1, 5], cooler: [false, 1, 6], ac_split: [true, 1, 6], pump: [true, 1, 1], washer: [true, 1, 1], laptop: [true, 1, 5], router: [true, 1, 24], fan: [false, 1, 3], kettle: [true, 1, 0.3], charger: [true, 3, 2] }
+      },
+      office: {
+        name: 'دفتر / مغازه',
+        ids: { fridge: [false, 1, 24], led: [true, 12, 9], tv: [false, 1, 4], cooler: [true, 1, 8], ac_split: [false, 1, 5], pump: [false, 1, 1], washer: [false, 1, 1], laptop: [true, 4, 8], router: [true, 1, 24], fan: [true, 2, 6], kettle: [true, 1, 0.4], charger: [true, 4, 3] }
+      }
+    };
+
+    const state = {
+      activeTab: 'loads',
+      filter: 'all',
+      mode: 'offgrid',
+      projectName: 'خانه معمولی',
+      cityId: 'tehran',
+      simFactor: 0.75,
+      appliances: defaultAppliances(),
+      savedProjects: [],
+    };
+
+    // Load saved projects safely
+    try {
+      const raw = localStorage.getItem('khorshidsanj_projects_v1');
+      if (raw) state.savedProjects = JSON.parse(raw);
+    } catch (e) {}
+
+    let chart24h = null;
+    let chartMonthly = null;
+
+    const fmt = (n, d = 0) => {
+      if (!isFinite(n)) return '0';
+      return Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d, minimumFractionDigits: d });
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'bg-[#1E1912] text-amber-200 border border-amber-500/40 px-4 py-2 rounded-2xl shadow-lg text-xs font-bold mb-2 transition-opacity';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2300);
+    }
+
+    function getCity() {
+      return IRAN_CITIES.find(c => c.id === state.cityId) || IRAN_CITIES[0];
+    }
+
+    function getInputs() {
+      return {
+        psh: Math.max(1.5, parseFloat(document.getElementById('inp-psh').value) || 5.1),
+        panelWatt: parseFloat(document.getElementById('inp-panel-watt').value) || 550,
+        pr: Math.min(0.95, Math.max(0.4, (parseFloat(document.getElementById('inp-pr').value) || 72) / 100)),
+        winterMargin: parseFloat(document.getElementById('inp-winter-margin').value) || 1.15,
+        vmp: parseFloat(document.getElementById('inp-vmp').value) || 41.8,
+        voc: parseFloat(document.getElementById('inp-voc').value) || 49.8,
+        imp: parseFloat(document.getElementById('inp-imp').value) || 13.16,
+        isc: parseFloat(document.getElementById('inp-isc').value) || 13.98,
+        sysVolt: parseFloat(document.getElementById('inp-sys-volt').value) || 24,
+        battTechKey: document.getElementById('inp-batt-tech').value || 'lifepo4',
+        battUnitV: parseFloat(document.getElementById('inp-batt-unit-v').value) || 12,
+        battUnitAh: parseFloat(document.getElementById('inp-batt-unit-ah').value) || 100,
+        autonomy: Math.max(0.2, parseFloat(document.getElementById('inp-autonomy').value) || 1),
+        invEff: Math.min(0.98, Math.max(0.7, (parseFloat(document.getElementById('inp-inv-eff').value) || 92) / 100)),
+        mpptMin: parseFloat(document.getElementById('inp-mppt-min').value) || 120,
+        mpptMax: parseFloat(document.getElementById('inp-mppt-max').value) || 450,
+        minTemp: parseFloat(document.getElementById('inp-min-temp').value),
+        tempCoeff: parseFloat(document.getElementById('inp-temp-coeff').value) || -0.28,
+        seriesCount: Math.max(1, parseInt(document.getElementById('inp-series-count').value) || 1),
+        parallelCount: Math.max(1, parseInt(document.getElementById('inp-parallel-count').value) || 1),
+        lat: parseFloat(document.getElementById('inp-lat').value) || 35.7,
+      };
+    }
+
+    function calculate() {
+      const inp = getInputs();
+      if (isNaN(inp.minTemp)) inp.minTemp = -8;
+      const tech = BATT_TECH[inp.battTechKey] || BATT_TECH.lifepo4;
+
+      const active = state.appliances.filter(a => a.enabled && a.qty > 0);
+      let dailyWh = 0;
+      let totalConnectedW = 0;
+      let maxExtraSurgeW = 0;
+      let nightBaseW = 0;
+
+      active.forEach(a => {
+        const duty = a.duty || 1;
+        dailyWh += a.qty * a.watt * a.hours * duty;
+        totalConnectedW += a.qty * a.watt;
+        const extra = (Math.max(1, a.surge || 1) - 1) * a.watt;
+        if (extra > maxExtraSurgeW) maxExtraSurgeW = extra;
+        if (a.isNightBase) nightBaseW += a.qty * a.watt * duty;
+      });
+
+      const peakLoadW = totalConnectedW * state.simFactor;
+      const surgeW = peakLoadW + maxExtraSurgeW;
+
+      // Solar Panel Sizing
+      const effectivePR = state.mode === 'ongrid' ? Math.max(inp.pr, 0.78) : inp.pr;
+      const reqArrayW = (dailyWh / (inp.psh * effectivePR)) * inp.winterMargin;
+      const panelCount = Math.max(1, Math.ceil(reqArrayW / inp.panelWatt));
+      const actualArrayW = panelCount * inp.panelWatt;
+      const actualArrayKW = actualArrayW / 1000;
+      const roofAreaM2 = actualArrayKW * 5.2; // approx including walkways
+
+      // Production estimates
+      const dailyProdWh = actualArrayW * inp.psh * effectivePR;
+      const monthlyProdKWh = (dailyProdWh * 30) / 1000;
+      const annualProdKWh = (dailyProdWh * 365) / 1000;
+
+      // Battery sizing
+      const autonomyUsed = state.mode === 'hybrid' ? Math.max(0.4, inp.autonomy * 0.65) : (state.mode === 'ongrid' ? 0 : inp.autonomy);
+      const usableBattWh = autonomyUsed > 0 ? (dailyWh * autonomyUsed) / inp.invEff : 0;
+      const grossBattWh = usableBattWh / (tech.dod * tech.eff);
+      const reqBattAh = inp.sysVolt > 0 ? grossBattWh / inp.sysVolt : 0;
+      const battSeries = Math.max(1, Math.round(inp.sysVolt / inp.battUnitV));
+      const battParallel = autonomyUsed > 0 ? Math.max(1, Math.ceil(reqBattAh / inp.battUnitAh)) : 0;
+      const totalBattCount = battSeries * battParallel;
+      const actualBattWh = totalBattCount * inp.battUnitV * inp.battUnitAh;
+      const actualUsableWh = actualBattWh * tech.dod * tech.eff;
+
+      // Runtime at average load & peak load
+      const avgLoadW = dailyWh / 24;
+      const runtimeAvgH = avgLoadW > 0 ? actualUsableWh / avgLoadW : 0;
+
+      // Inverter recommendation (standard kW steps)
+      const invMinW = Math.max(peakLoadW * 1.25, surgeW * 0.55, 500);
+      const stdInverters = [1000, 1500, 2000, 3000, 3500, 5000, 6000, 8000, 10000, 12000, 15000, 20000];
+      const invRecW = stdInverters.find(s => s >= invMinW) || Math.ceil(invMinW / 5000) * 5000;
+
+      // MPPT charge controller current
+      const rawMpptA = (actualArrayW / inp.sysVolt) * 1.15;
+      const stdMppt = [20, 30, 40, 50, 60, 80, 100, 120, 150, 200];
+      const mpptRecA = stdMppt.find(a => a >= rawMpptA) || Math.ceil(rawMpptA / 20) * 20;
+
+      // String sizing & cold weather Voc
+      const vocCold = inp.voc * (1 + (inp.tempCoeff / 100) * (inp.minTemp - 25));
+      const stringVocCold = vocCold * inp.seriesCount;
+      const stringVmpHot = inp.vmp * 0.86 * inp.seriesCount;
+      const stringVmpNom = inp.vmp * inp.seriesCount;
+      const stringImpTot = inp.imp * inp.parallelCount;
+      const maxSeriesSafe = Math.max(1, Math.floor(inp.mpptMax / vocCold));
+      const minSeriesSafe = Math.max(1, Math.ceil(inp.mpptMin / (inp.vmp * 0.86)));
+
+      // Tilt angles
+      const tiltAnnual = Math.max(10, Math.min(55, Math.round(inp.lat * 0.87)));
+      const tiltSummer = Math.max(10, Math.min(45, Math.round(inp.lat - 15)));
+      const tiltWinter = Math.max(20, Math.min(65, Math.round(inp.lat + 15)));
+      // Row spacing approx for ~2.28m panel at winter solstice noon sun elevation
+      const radTilt = (tiltAnnual * Math.PI) / 180;
+      const panelHeight = 2.28 * Math.sin(radTilt);
+      const winterSunAngle = Math.max(15, 90 - inp.lat - 23.45);
+      const rowSpacingM = panelHeight / Math.tan((winterSunAngle * Math.PI) / 180) + 2.28 * Math.cos(radTilt);
+
+      return {
+        inp, tech, active, dailyWh, totalConnectedW, peakLoadW, surgeW, nightBaseW,
+        panelCount, actualArrayW, actualArrayKW, roofAreaM2,
+        dailyProdWh, monthlyProdKWh, annualProdKWh,
+        usableBattWh, grossBattWh, reqBattAh, battSeries, battParallel, totalBattCount, actualBattWh, actualUsableWh,
+        runtimeAvgH, invRecW, mpptRecA,
+        vocCold, stringVocCold, stringVmpHot, stringVmpNom, stringImpTot, maxSeriesSafe, minSeriesSafe,
+        tiltAnnual, tiltSummer, tiltWinter, rowSpacingM
+      };
+    }
+
+    function renderAppliances() {
+      const grid = document.getElementById('appliances-grid');
+      const allCount = state.appliances.length;
+      const activeCount = state.appliances.filter(a => a.enabled).length;
+      document.getElementById('count-all').textContent = fmt(allCount);
+      document.getElementById('count-active').textContent = fmt(activeCount);
+
+      const list = state.filter === 'active'
+        ? state.appliances.filter(a => a.enabled)
+        : state.appliances;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full card p-6 text-center text-sm text-ink-500">هیچ مصرف‌کننده‌ای در این فیلتر فعال نیست.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(a => {
+        const wh = a.enabled ? Math.round(a.qty * a.watt * a.hours * (a.duty || 1)) : 0;
+        const imgSrc = ICONS[a.icon] || ICONS.charger;
+        return `
+          <div class="card appliance-card p-3 transition ${a.enabled ? '' : 'disabled-item'}" data-id="${a.id}">
+            <div class="flex items-start gap-3">
+              <img src="${imgSrc}" alt="${a.name}" class="appliance-photo" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="font-extrabold text-sm text-ink-900 truncate">${a.name}</div>
+                  <button type="button" class="toggle-switch ${a.enabled ? 'on' : ''}" data-action="toggle" data-id="${a.id}" aria-label="فعال یا غیرفعال"></button>
+                </div>
+                <div class="flex items-center gap-2 mt-1 text-[11px]">
+                  <span class="font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full num-fa">${fmt(wh)} Wh/روز</span>
+                  ${a.surge > 1 ? `<span class="text-ink-500 num-fa">استارت ×${a.surge}</span>` : ''}
+                  ${a.duty < 1 ? `<span class="text-ink-500 num-fa">کارکرد ${Math.round(a.duty * 100)}%</span>` : ''}
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 mt-2.5 text-[11px]">
+                  <div>
+                    <label class="text-[10px] text-ink-500 block">تعداد</label>
+                    <div class="flex items-center border border-ink-200 rounded-lg bg-sun-50 overflow-hidden">
+                      <button type="button" data-action="qty-dec" data-id="${a.id}" class="px-1.5 py-0.5 hover:bg-amber-100 font-bold">-</button>
+                      <span class="flex-1 text-center font-bold num-fa">${fmt(a.qty)}</span>
+                      <button type="button" data-action="qty-inc" data-id="${a.id}" class="px-1.5 py-0.5 hover:bg-amber-100 font-bold">+</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-ink-500 block">توان (W)</label>
+                    <input type="number" min="1" data-action="watt" data-id="${a.id}" value="${a.watt}" class="sun-input py-0.5 px-1.5 text-center text-xs font-bold num-fa rounded-lg" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-ink-500 block">ساعت/روز</label>
+                    <input type="number" min="0.1" max="24" step="0.1" data-action="hours" data-id="${a.id}" value="${a.hours}" class="sun-input py-0.5 px-1.5 text-center text-xs font-bold num-fa rounded-lg" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${a.isCustom ? `<div class="mt-2 pt-1.5 border-t border-ink-100 flex justify-end"><button type="button" data-action="delete" data-id="${a.id}" class="text-[11px] text-red-700 font-bold hover:underline">حذف دستگاه</button></div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateAllViews() {
+      const r = calculate();
+      const city = getCity();
+
+      // Sticky bottom summary pill
+      document.getElementById('pill-wh').textContent = fmt(Math.round(r.dailyWh));
+      document.getElementById('pill-peak').textContent = fmt(Math.round(r.peakLoadW));
+      document.getElementById('pill-surge').textContent = fmt(Math.round(r.surgeW));
+
+      // Sizing KPI Grid
+      document.getElementById('sizing-kpi-grid').innerHTML = `
+        <div class="card-warm p-3.5">
+          <div class="text-[11px] text-ink-500 font-bold flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5 text-amber-600"></i>پنل خورشیدی</div>
+          <div class="text-xl font-extrabold text-ink-900 num-fa mt-1">${fmt(r.panelCount)} عدد</div>
+          <div class="text-[11px] text-amber-800 font-semibold num-fa">${fmt(r.actualArrayKW, 2)} kWp (${fmt(r.inp.panelWatt)}W)</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-[11px] text-ink-500 font-bold flex items-center gap-1"><i data-lucide="battery-full" class="w-3.5 h-3.5 text-emerald-700"></i>بانک باتری</div>
+          <div class="text-xl font-extrabold text-ink-900 num-fa mt-1">${state.mode === 'ongrid' ? 'نیاز ندارد' : fmt(r.totalBattCount) + ' عدد'}</div>
+          <div class="text-[11px] text-emerald-800 font-semibold num-fa">${state.mode === 'ongrid' ? 'متصل به شبکه' : `${r.battSeries}S × ${r.battParallel}P • ${fmt(r.actualBattWh / 1000, 1)} kWh`}</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-[11px] text-ink-500 font-bold flex items-center gap-1"><i data-lucide="cpu" class="w-3.5 h-3.5 text-ink-700"></i>اینورتر پیشنهادی</div>
+          <div class="text-xl font-extrabold text-ink-900 num-fa mt-1">${fmt(r.invRecW / 1000, 1)} kW</div>
+          <div class="text-[11px] text-ink-500 num-fa">پیک استارت: ${fmt(Math.round(r.surgeW))} W</div>
+        </div>
+        <div class="card p-3.5">
+          <div class="text-[11px] text-ink-500 font-bold flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-sky-700"></i>مصرف / تولید</div>
+          <div class="text-xl font-extrabold text-ink-900 num-fa mt-1">${fmt(r.dailyWh / 1000, 1)} kWh</div>
+          <div class="text-[11px] text-sky-800 font-semibold num-fa">تولید: ${fmt(r.dailyProdWh / 1000, 1)} kWh/روز</div>
+        </div>
+      `;
+
+      document.getElementById('out-roof-area').textContent = `${fmt(r.roofAreaM2, 1)} متر مربع`;
+      document.getElementById('out-inv-rec').textContent = `${fmt(r.invRecW / 1000, 1)} کیلووات سینوسی خالص`;
+      document.getElementById('out-mppt-rec').textContent = state.mode === 'ongrid' ? 'داخلی اینورتر آنگرید' : `${fmt(r.mpptRecA)} آمپر (${fmt(r.inp.sysVolt)}V)`;
+      document.getElementById('out-batt-runtime').textContent = state.mode === 'ongrid' ? '—' : `${fmt(r.runtimeAvgH, 1)} ساعت (بار میانگین)`;
+
+      // Battery card visibility in on-grid mode
+      document.getElementById('battery-settings-card').classList.toggle('opacity-55', state.mode === 'ongrid');
+
+      // Battery Comparison Table
+      document.getElementById('batt-compare-body').innerHTML = Object.entries(BATT_TECH).map(([key, t]) => {
+        const usableWh = (r.dailyWh * Math.max(0.5, r.inp.autonomy)) / r.inp.invEff;
+        const gross = usableWh / (t.dod * t.eff);
+        const ah = gross / r.inp.sysVolt;
+        const pCount = Math.max(1, Math.ceil(ah / r.inp.battUnitAh));
+        const sCount = Math.max(1, Math.round(r.inp.sysVolt / r.inp.battUnitV));
+        const isCur = key === r.inp.battTechKey;
+        return `
+          <tr class="${isCur ? 'bg-amber-50 font-bold' : ''}">
+            <td class="py-2 px-2">${t.label} ${isCur ? '<span class="text-[10px] text-amber-700">(انتخابی)</span>' : ''}</td>
+            <td class="py-2 px-2 num-fa">${Math.round(t.dod * 100)}%</td>
+            <td class="py-2 px-2">${t.cycles}</td>
+            <td class="py-2 px-2 num-fa">${fmt(Math.round(ah))} Ah</td>
+            <td class="py-2 px-2 num-fa">${fmt(pCount * sCount)} عدد</td>
+          </tr>
+        `;
+      }).join('');
+
+      // MPPT & Cold-weather check
+      const checkBox = document.getElementById('mppt-check-box');
+      let checkClass = 'badge-ok';
+      let statusLine = '✅ چیدمان کاملاً ایمن و درون محدوده بهینه MPPT است.';
+      if (r.stringVocCold > r.inp.mpptMax) {
+        checkClass = 'badge-err';
+        statusLine = `⛔ خطر سوختگی اینورتر! ولتاژ Voc سرما (${fmt(r.stringVocCold, 1)}V) از حد مجاز (${fmt(r.inp.mpptMax)}V) بیشتر است.`;
+      } else if (r.stringVmpHot < r.inp.mpptMin) {
+        checkClass = 'badge-warn';
+        statusLine = `⚠️ هشدار! ولتاژ کاری در گرما (${fmt(r.stringVmpHot, 1)}V) کمتر از شروع MPPT (${fmt(r.inp.mpptMin)}V) است.`;
+      }
+      checkBox.className = `rounded-xl p-3 text-xs space-y-1.5 border ${checkClass}`;
+      checkBox.innerHTML = `
+        <div class="font-extrabold">${statusLine}</div>
+        <div class="flex justify-between"><span>Voc یک پنل در دمای ${fmt(r.inp.minTemp)}°C:</span><strong class="num-fa">${fmt(r.vocCold, 1)} V</strong></div>
+        <div class="flex justify-between"><span>ولتاژ Voc کل رشته در سرما:</span><strong class="num-fa">${fmt(r.stringVocCold, 1)} V</strong></div>
+        <div class="flex justify-between"><span>ولتاژ کاری Vmp (نامی / گرما):</span><strong class="num-fa">${fmt(r.stringVmpNom, 1)} / ${fmt(r.stringVmpHot, 1)} V</strong></div>
+        <div class="flex justify-between"><span>جریان کل آرایه:</span><strong class="num-fa">${fmt(r.stringImpTot, 1)} A</strong></div>
+        <div class="flex justify-between"><span>تعداد مجاز سری در هر رشته:</span><strong class="num-fa">${fmt(r.minSeriesSafe)} تا ${fmt(r.maxSeriesSafe)} پنل</strong></div>
+      `;
+
+      // String Diagram
+      document.getElementById('diagram-label').textContent = `${r.inp.seriesCount}S × ${r.inp.parallelCount}P (${r.inp.seriesCount * r.inp.parallelCount} پنل)`;
+      const diagEl = document.getElementById('string-diagram');
+      diagEl.innerHTML = Array.from({ length: Math.min(r.inp.parallelCount, 6) }).map((_, p) => `
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5">
+          <span class="text-[10px] font-bold text-ink-500 shrink-0 w-10">رشته ${fmt(p + 1)}:</span>
+          ${Array.from({ length: Math.min(r.inp.seriesCount, 10) }).map((_, s) => `
+            <div class="w-8 h-6 rounded bg-gradient-to-br from-sky-800 to-slate-900 border border-sky-400/50 text-[8px] text-amber-200 font-bold flex items-center justify-center shrink-0">${s + 1}</div>
+          `).join('<span class="text-amber-600 text-[10px] font-bold">—</span>')}
+        </div>
+      `).join('');
+
+      // Tilt & Production
+      document.getElementById('tilt-annual').textContent = `${fmt(r.tiltAnnual)}°`;
+      document.getElementById('tilt-summer').textContent = `${fmt(r.tiltSummer)}°`;
+      document.getElementById('tilt-winter').textContent = `${fmt(r.tiltWinter)}°`;
+      document.getElementById('tilt-text-inline').textContent = `${fmt(r.tiltAnnual)}°`;
+      document.getElementById('svg-tilt-text').textContent = `${fmt(r.tiltAnnual)}°`;
+      document.getElementById('row-spacing-out').textContent = `${fmt(r.rowSpacingM, 1)} متر`;
+      document.getElementById('prod-daily').textContent = `${fmt(r.dailyProdWh / 1000, 1)} kWh`;
+      document.getElementById('prod-monthly').textContent = `${fmt(r.monthlyProdKWh, 0)} kWh`;
+      document.getElementById('prod-annual').textContent = `${fmt(r.annualProdKWh, 0)} kWh`;
+
+      // Update SVG panel line angle
+      const rad = (r.tiltAnnual * Math.PI) / 180;
+      const x2 = 40 + 98 * Math.cos(rad);
+      const y2 = 84 - 98 * Math.sin(rad);
+      document.getElementById('svg-panel-line').setAttribute('x2', x2.toFixed(1));
+      document.getElementById('svg-panel-line').setAttribute('y2', y2.toFixed(1));
+      document.getElementById('svg-panel-top').setAttribute('x2', x2.toFixed(1));
+      document.getElementById('svg-panel-top').setAttribute('y2', y2.toFixed(1));
+
+      // Report Tab
+      document.getElementById('rep-project-name').textContent = state.projectName;
+      document.getElementById('rep-city').textContent = city.name;
+      document.getElementById('rep-date').textContent = new Date().toLocaleDateString('fa-IR');
+      document.getElementById('rep-summary-cards').innerHTML = `
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-[10px] text-ink-500">مصرف روزانه</div><div class="text-sm font-extrabold num-fa">${fmt(r.dailyWh / 1000, 1)} kWh</div></div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-[10px] text-ink-500">تعداد پنل</div><div class="text-sm font-extrabold num-fa">${fmt(r.panelCount)}×${fmt(r.inp.panelWatt)}W</div></div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-[10px] text-ink-500">بانک باتری</div><div class="text-sm font-extrabold num-fa">${state.mode === 'ongrid' ? 'ندارد' : `${fmt(r.totalBattCount)}×${fmt(r.inp.battUnitAh)}Ah`}</div></div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5"><div class="text-[10px] text-ink-500">اینورتر</div><div class="text-sm font-extrabold num-fa">${fmt(r.invRecW / 1000, 1)} kW</div></div>
+      `;
+      document.getElementById('rep-equipment-list').innerHTML = `
+        <div class="flex justify-between"><span>نوع سیستم:</span><strong>${state.mode === 'offgrid' ? 'آفگرید (مستقل)' : state.mode === 'hybrid' ? 'هیبرید' : 'آنگرید'}</strong></div>
+        <div class="flex justify-between"><span>ظرفیت کل پنل‌ها:</span><strong class="num-fa">${fmt(r.actualArrayKW, 2)} kWp</strong></div>
+        <div class="flex justify-between"><span>تکنولوژی باتری:</span><strong>${state.mode === 'ongrid' ? '—' : r.tech.label}</strong></div>
+        <div class="flex justify-between"><span>شارژ کنترلر MPPT:</span><strong class="num-fa">${state.mode === 'ongrid' ? 'داخلی' : fmt(r.mpptRecA) + ' A'}</strong></div>
+        <div class="flex justify-between"><span>اوج توان همزمان / استارت:</span><strong class="num-fa">${fmt(Math.round(r.peakLoadW))} / ${fmt(Math.round(r.surgeW))} W</strong></div>
+      `;
+      document.getElementById('rep-install-list').innerHTML = `
+        <div class="flex justify-between"><span>زاویه شیب سالانه:</span><strong class="num-fa">${fmt(r.tiltAnnual)}° رو به جنوب</strong></div>
+        <div class="flex justify-between"><span>چیدمان پیشنهادی رشته:</span><strong class="num-fa">${r.inp.seriesCount}S × ${r.inp.parallelCount}P</strong></div>
+        <div class="flex justify-between"><span>مساحت تقریبی سقف:</span><strong class="num-fa">${fmt(r.roofAreaM2, 1)} m²</strong></div>
+        <div class="flex justify-between"><span>تولید سالانه تخمینی:</span><strong class="num-fa">${fmt(r.annualProdKWh, 0)} kWh</strong></div>
+        <div class="flex justify-between"><span>مدت پشتیبانی باتری:</span><strong class="num-fa">${state.mode === 'ongrid' ? '—' : fmt(r.runtimeAvgH, 1) + ' ساعت'}</strong></div>
+      `;
+      document.getElementById('rep-loads-body').innerHTML = r.active.map(a => `
+        <tr>
+          <td class="py-1.5 px-2 font-semibold">${a.name}</td>
+          <td class="py-1.5 px-2 num-fa">${fmt(a.qty)}</td>
+          <td class="py-1.5 px-2 num-fa">${fmt(a.watt)}</td>
+          <td class="py-1.5 px-2 num-fa">${fmt(a.hours, 1)}</td>
+          <td class="py-1.5 px-2 font-bold num-fa">${fmt(Math.round(a.qty * a.watt * a.hours * (a.duty || 1)))}</td>
+        </tr>
+      `).join('');
+
+      const roiAnnualEl = document.getElementById('roi-annual-kwh');
+      if (roiAnnualEl) roiAnnualEl.textContent = `${fmt(Math.round(r.annualProdKWh))} kWh`;
+      updateROI(r.annualProdKWh);
+
+      // Update charts safely
+      try {
+        if (state.activeTab === 'sizing' || chart24h) update24hChart(r);
+        if (state.activeTab === 'array' || chartMonthly) updateMonthlyChart(r);
+      } catch (err) {
+        console.warn('Chart render warning:', err);
+      }
+
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (err) {}
+    }
+
+    function update24hChart(r) {
+      const hours = Array.from({ length: 24 }, (_, i) => `${i}:00`);
+      const loadProfile = [0.55,0.5,0.48,0.48,0.5,0.65,0.85,1.0,1.05,1.1,1.15,1.25,1.3,1.35,1.3,1.2,1.15,1.3,1.55,1.75,1.65,1.3,0.95,0.7];
+      const profileSum = loadProfile.reduce((s, v) => s + v, 0);
+      const hourlyLoad = loadProfile.map(v => Math.round((r.dailyWh / profileSum) * v));
+
+      // Solar bell curve from 6:00 to 18:00
+      const sunRaw = hours.map((_, h) => (h >= 6 && h <= 18) ? Math.sin(((h - 6) / 12) * Math.PI) : 0);
+      const sunSum = sunRaw.reduce((s, v) => s + v, 0);
+      const hourlyGen = sunRaw.map(v => Math.round((r.dailyProdWh / sunSum) * v));
+
+      // SOC simulation starting at 75% at midnight
+      const cap = Math.max(r.actualBattWh, 100);
+      const minSoc = (1 - r.tech.dod) * 100;
+      let soc = 75;
+      let dippedLow = false;
+      const socSeries = hours.map((_, h) => {
+        if (state.mode === 'ongrid') return 100;
+        const netWh = (hourlyGen[h] - hourlyLoad[h]) * (hourlyGen[h] >= hourlyLoad[h] ? r.tech.eff : 1 / r.inp.invEff);
+        soc = Math.max(minSoc, Math.min(100, soc + (netWh / cap) * 100));
+        if (soc <= minSoc + 1) dippedLow = true;
+        return Math.round(soc);
+      });
+
+      const badge = document.getElementById('sim-health-badge');
+      if (state.mode === 'ongrid') {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full badge-ok shrink-0';
+        badge.textContent = 'متصل به شبکه (آنگرید)';
+      } else if (dippedLow) {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full badge-warn shrink-0';
+        badge.textContent = 'ظرفیت باتری در اوج مصرف نزدیک حداقل است';
+      } else {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full badge-ok shrink-0';
+        badge.textContent = 'پایدار — شارژ کامل شبانه‌روز';
+      }
+
+      const canvas = document.getElementById('chart-24h');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (typeof Chart === 'undefined') {
+        draw24hFallback(canvas, ctx, hours, hourlyGen, hourlyLoad, socSeries);
+        return;
+      }
+      if (chart24h && typeof chart24h.destroy === 'function') chart24h.destroy();
+      chart24h = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: hours,
+          datasets: [
+            {
+              label: 'تولید خورشیدی (W)',
+              data: hourlyGen,
+              borderColor: '#E89D0C',
+              backgroundColor: 'rgba(247, 190, 46, 0.22)',
+              fill: true,
+              tension: 0.35,
+              yAxisID: 'y'
+            },
+            {
+              label: 'مصرف ساعتی (W)',
+              data: hourlyLoad,
+              borderColor: '#C2410C',
+              borderDash: [5, 4],
+              tension: 0.3,
+              fill: false,
+              yAxisID: 'y'
+            },
+            {
+              label: 'شارژ باتری (%)',
+              data: socSeries,
+              borderColor: '#15803D',
+              backgroundColor: 'rgba(21, 128, 61, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top', labels: { font: { family: 'Vazirmatn', size: 11 } } } },
+          scales: {
+            y: { position: 'right', title: { display: true, text: 'وات (W)', font: { family: 'Vazirmatn', size: 10 } } },
+            y1: { position: 'left', min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: 'شارژ %', font: { family: 'Vazirmatn', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function updateMonthlyChart(r) {
+      const data = MONTH_FACTORS.map(f => Math.round(r.monthlyProdKWh * f));
+      const canvas = document.getElementById('chart-monthly');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (typeof Chart === 'undefined') {
+        drawMonthlyFallback(canvas, ctx, MONTHS_FA, data);
+        return;
+      }
+      if (chartMonthly && typeof chartMonthly.destroy === 'function') chartMonthly.destroy();
+      chartMonthly = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: MONTHS_FA,
+          datasets: [{
+            label: 'تولید ماهانه (kWh)',
+            data,
+            backgroundColor: data.map((_, i) => (i >= 2 && i <= 5) ? '#E89D0C' : (i >= 9 && i <= 10) ? '#FCD34D' : '#F5B72C'),
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'کیلووات‌ساعت (kWh)', font: { family: 'Vazirmatn', size: 11 } } },
+            x: { ticks: { font: { family: 'Vazirmatn', size: 10 } } }
+          }
+        }
+      });
+    }
+
+
+    function draw24hFallback(canvas, ctx, labels, gen, load, soc) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = canvas.width = Math.max(300, rect.width || 600);
+      const h = canvas.height = Math.max(200, rect.height || 240);
+      ctx.clearRect(0, 0, w, h);
+      const pad = { t: 28, r: 18, b: 26, l: 38 };
+      const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+      const maxVal = Math.max(100, ...gen, ...load);
+      // Grid
+      ctx.strokeStyle = '#EFE6D2'; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (ch / 4) * i;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      }
+      const drawLine = (arr, max, color, fill, dash) => {
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        arr.forEach((v, i) => {
+          const x = pad.l + (i / (arr.length - 1)) * cw;
+          const y = pad.t + ch - (v / max) * ch;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        if (fill) {
+          ctx.lineTo(pad.l + cw, pad.t + ch);
+          ctx.lineTo(pad.l, pad.t + ch);
+          ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+        }
+        ctx.restore();
+      };
+      drawLine(gen, maxVal, '#E89D0C', 'rgba(247,190,46,0.22)', null);
+      drawLine(load, maxVal, '#C2410C', null, [5, 4]);
+      drawLine(soc, 100, '#15803D', null, null);
+      ctx.fillStyle = '#736552'; ctx.font = '10px Tahoma, sans-serif';
+      [0, 6, 12, 18, 23].forEach(i => {
+        const x = pad.l + (i / 23) * cw;
+        ctx.fillText(labels[i], x - 12, h - 8);
+      });
+      ctx.fillStyle = '#E89D0C'; ctx.fillText('● تولید (W)', pad.l, 15);
+      ctx.fillStyle = '#C2410C'; ctx.fillText('● مصرف (W)', pad.l + 75, 15);
+      ctx.fillStyle = '#15803D'; ctx.fillText('● شارژ باتری (%)', pad.l + 150, 15);
+    }
+
+    function drawMonthlyFallback(canvas, ctx, labels, data) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = canvas.width = Math.max(300, rect.width || 600);
+      const h = canvas.height = Math.max(200, rect.height || 240);
+      ctx.clearRect(0, 0, w, h);
+      const pad = { t: 20, r: 16, b: 36, l: 38 };
+      const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+      const maxVal = Math.max(10, ...data);
+      const bw = (cw / data.length) * 0.65;
+      data.forEach((v, i) => {
+        const x = pad.l + (i + 0.175) * (cw / data.length);
+        const bh = (v / maxVal) * ch;
+        ctx.fillStyle = (i >= 2 && i <= 5) ? '#E89D0C' : (i >= 9 && i <= 10) ? '#FCD34D' : '#F5B72C';
+        ctx.fillRect(x, pad.t + ch - bh, bw, bh);
+        ctx.fillStyle = '#473D30'; ctx.font = '9px Tahoma, sans-serif';
+        ctx.fillText(String(v), x, pad.t + ch - bh - 4);
+        ctx.fillText(labels[i].slice(0, 4), x, h - 14);
+      });
+    }
+
+    function updateWireCalc() {
+      const v = Math.max(1, parseFloat(document.getElementById('wire-volt').value) || 24);
+      const i = Math.max(0.1, parseFloat(document.getElementById('wire-amp').value) || 40);
+      const len = Math.max(0.1, parseFloat(document.getElementById('wire-len').value) || 6);
+      const maxDropPct = Math.max(0.2, parseFloat(document.getElementById('wire-drop-max').value) || 2);
+      const mat = document.getElementById('wire-mat').value;
+      const rho = mat === 'aluminum' ? 0.0282 : 0.0175;
+
+      const minMm2 = (2 * len * i * rho) / (v * (maxDropPct / 100));
+      const chosen = METRIC_CABLES.find(c => c.mm2 >= minMm2) || METRIC_CABLES[METRIC_CABLES.length - 1];
+      const actualDropV = (2 * len * i * rho) / chosen.mm2;
+      const actualDropPct = (actualDropV / v) * 100;
+      const lossW = actualDropV * i;
+
+      document.getElementById('wire-out-mm2').textContent = `${chosen.mm2} mm²`;
+      document.getElementById('wire-out-awg').textContent = chosen.awg;
+      document.getElementById('wire-out-swg').textContent = chosen.swg;
+      document.getElementById('wire-out-drop').textContent = `${fmt(actualDropV, 2)} V (${fmt(actualDropPct, 2)}%)`;
+      document.getElementById('wire-out-loss').textContent = `${fmt(lossW, 1)} W`;
+    }
+
+    function updatePumpCalc() {
+      const flow = Math.max(0.1, parseFloat(document.getElementById('pump-flow').value) || 6);
+      const head = Math.max(1, parseFloat(document.getElementById('pump-head').value) || 45);
+      const hrs = Math.max(0.5, parseFloat(document.getElementById('pump-hours').value) || 5);
+      const eff = Math.min(0.9, Math.max(0.2, (parseFloat(document.getElementById('pump-eff').value) || 55) / 100));
+
+      const pHydW = (flow / 3600) * 1000 * 9.81 * head;
+      const pElecW = pHydW / eff;
+      const hp = pElecW / 745.7;
+      const dailyKwh = (pElecW * hrs) / 1000;
+      const panelW = parseFloat(document.getElementById('inp-panel-watt').value) || 550;
+      const pumpPanels = Math.max(2, Math.ceil((pElecW * 1.35) / panelW));
+
+      document.getElementById('pump-out-kw').textContent = `${fmt(pElecW / 1000, 2)} kW`;
+      document.getElementById('pump-out-hp').textContent = `${fmt(hp, 2)} HP`;
+      document.getElementById('pump-out-daily-m3').textContent = `${fmt(flow * hrs, 1)} مترمکعب`;
+      document.getElementById('pump-out-kwh').textContent = `${fmt(dailyKwh, 1)} kWh/روز`;
+      document.getElementById('pump-out-panels').textContent = `${fmt(pumpPanels)} پنل ${panelW}W (${fmt((pumpPanels * panelW)/1000, 2)} kWp)`;
+    }
+
+    function updateROI(annualKWh) {
+      const costMil = parseFloat(document.getElementById('roi-cost').value);
+      const tariff = parseFloat(document.getElementById('roi-tariff').value);
+      const inf = (parseFloat(document.getElementById('roi-inflation').value) || 0) / 100;
+      const box = document.getElementById('roi-result-box');
+
+      if (!costMil || !tariff || costMil <= 0 || tariff <= 0) {
+        box.innerHTML = `برای محاسبه دقیق دوره بازگشت سرمایه، هزینه کل سیستم و ارزش هر کیلووات‌ساعت برق را وارد کنید (تولید سالانه شما: <strong id="roi-annual-kwh" class="num-fa text-ink-900">${fmt(Math.round(annualKWh))} kWh</strong>).`;
+        return;
+      }
+
+      const costToman = costMil * 1e6;
+      const year1Saving = annualKWh * tariff;
+      let cum = 0;
+      let payback = null;
+      for (let y = 1; y <= 25; y++) {
+        cum += year1Saving * Math.pow(1 + inf, y - 1);
+        if (payback === null && cum >= costToman) {
+          payback = y;
+        }
+      }
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+          <div class="bg-white rounded-lg p-2 border border-ink-200"><div class="text-[10px] text-ink-500">صرفه‌جویی/درآمد سال اول</div><strong class="num-fa text-ink-900">${fmt(year1Saving / 1e6, 1)} میلیون تومان</strong></div>
+          <div class="bg-white rounded-lg p-2 border border-ink-200"><div class="text-[10px] text-ink-500">دوره بازگشت سرمایه (تقریبی)</div><strong class="num-fa text-emerald-800">${payback ? fmt(payback) + ' سال' : 'بیش از ۲۵ سال'}</strong></div>
+          <div class="bg-white rounded-lg p-2 border border-ink-200"><div class="text-[10px] text-ink-500">تولید سالانه</div><strong class="num-fa text-amber-800">${fmt(Math.round(annualKWh))} kWh</strong></div>
+        </div>
+      `;
+    }
+
+    function renderSavedProjects() {
+      const box = document.getElementById('saved-projects-list');
+      if (state.savedProjects.length === 0) {
+        box.innerHTML = `<div class="text-ink-500 bg-sun-50 rounded-xl p-3 text-center">هنوز پروژه‌ای ذخیره نشده است. با دکمه «ذخیره» در بالا می‌توانید بی‌نهایت پروژه ذخیره کنید.</div>`;
+        return;
+      }
+      box.innerHTML = state.savedProjects.map((p, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-sun-50 border border-ink-200 rounded-xl p-2.5">
+          <div class="min-w-0">
+            <div class="font-bold text-ink-900 truncate">${p.name}</div>
+            <div class="text-[10px] text-ink-500">${p.cityName} • ${p.modeLabel} • ${p.date}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-proj-load="${idx}" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px]">بارگذاری</button>
+            <button type="button" data-proj-del="${idx}" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold text-[11px]">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.getElementById('sticky-summary').classList.toggle('hidden', tab !== 'loads');
+      updateAllViews();
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+
+    function openModal(id) {
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('modal-backdrop').classList.add('flex');
+      document.getElementById('modal-add').classList.toggle('hidden', id !== 'modal-add');
+      document.getElementById('modal-save').classList.toggle('hidden', id !== 'modal-save');
+    }
+    function closeModals() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal-backdrop').classList.remove('flex');
+    }
+
+    function init() {
+      // Populate cities
+      const citySel = document.getElementById('top-city-select');
+      citySel.innerHTML = IRAN_CITIES.map(c => `<option value="${c.id}">${c.name} (PSH ${c.psh})</option>`).join('');
+      citySel.value = state.cityId;
+
+      citySel.addEventListener('change', () => {
+        state.cityId = citySel.value;
+        const c = getCity();
+        document.getElementById('inp-psh').value = c.psh;
+        document.getElementById('inp-lat').value = c.lat;
+        document.getElementById('inp-min-temp').value = c.minTemp;
+        updateAllViews();
+        showToast(`اطلاعات تابش شهر ${c.name} اعمال شد`);
+      });
+
+      // Mode buttons
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            const active = b.dataset.mode === state.mode;
+            b.className = active
+              ? 'mode-btn px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-ink-900 shadow-sm'
+              : 'mode-btn px-3 py-1 rounded-lg text-xs font-bold transition text-ink-500';
+          });
+          if (state.mode === 'ongrid') document.getElementById('inp-pr').value = 78;
+          else if (state.mode === 'hybrid') document.getElementById('inp-pr').value = 74;
+          else document.getElementById('inp-pr').value = 72;
+          updateAllViews();
+        });
+      });
+
+      // Bottom nav
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-go-sizing').addEventListener('click', () => switchTab('sizing'));
+
+      // Preset profiles
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.projectName = p.name;
+          state.appliances = defaultAppliances().map(a => {
+            const rule = p.ids[a.id];
+            if (rule) return { ...a, enabled: rule[0], qty: rule[1], hours: rule[2] };
+            return a;
+          });
+          document.querySelectorAll('.preset-btn').forEach(b => {
+            b.className = b === btn
+              ? 'preset-btn shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 transition'
+              : 'preset-btn shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-amber-200 hover:bg-amber-50 text-ink-900 transition';
+          });
+          renderAppliances();
+          updateAllViews();
+          showToast(`الگوی «${p.name}» بارگذاری شد`);
+        });
+      });
+
+      document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+        state.appliances = defaultAppliances();
+        state.projectName = 'خانه معمولی';
+        renderAppliances();
+        updateAllViews();
+        showToast('اعداد پیش‌فرض واقعی بازیابی شد');
+      });
+
+      // Filters
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'filter-btn text-xs font-bold px-3 py-1.5 rounded-xl bg-ink-900 text-white'
+              : 'filter-btn text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-ink-200 text-ink-700';
+          });
+          renderAppliances();
+        });
+      });
+
+      document.getElementById('sim-factor').addEventListener('input', (e) => {
+        state.simFactor = Math.min(1, Math.max(0.2, parseFloat(e.target.value) || 0.75));
+        updateAllViews();
+      });
+
+      // Appliance card delegation
+      const grid = document.getElementById('appliances-grid');
+      grid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const act = btn.dataset.action;
+        const app = state.appliances.find(a => a.id === id);
+        if (!app) return;
+        if (act === 'toggle') app.enabled = !app.enabled;
+        else if (act === 'qty-inc') { app.qty = Math.min(99, app.qty + 1); app.enabled = true; }
+        else if (act === 'qty-dec') app.qty = Math.max(0, app.qty - 1);
+        else if (act === 'delete') state.appliances = state.appliances.filter(a => a.id !== id);
+        else return;
+        renderAppliances();
+        updateAllViews();
+      });
+
+      grid.addEventListener('input', (e) => {
+        const el = e.target;
+        const act = el.dataset.action;
+        if (act !== 'watt' && act !== 'hours') return;
+        const app = state.appliances.find(a => a.id === el.dataset.id);
+        if (!app) return;
+        const val = parseFloat(el.value);
+        if (!isNaN(val) && val > 0) {
+          app[act] = val;
+          // live update card badge without losing focus
+          const card = el.closest('.appliance-card');
+          const badge = card.querySelector('.num-fa');
+          if (badge) badge.textContent = `${fmt(app.enabled ? Math.round(app.qty * app.watt * app.hours * (app.duty || 1)) : 0)} Wh/روز`;
+          updateAllViews();
+        }
+      });
+
+      // Sizing / Array / ROI inputs
+      ['inp-psh','inp-panel-watt','inp-pr','inp-winter-margin','inp-vmp','inp-voc','inp-imp','inp-isc',
+       'inp-sys-volt','inp-batt-tech','inp-batt-unit-v','inp-batt-unit-ah','inp-autonomy','inp-inv-eff',
+       'inp-mppt-min','inp-mppt-max','inp-min-temp','inp-temp-coeff','inp-series-count','inp-parallel-count','inp-lat',
+       'roi-cost','roi-tariff','roi-inflation'
+      ].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          updateAllViews();
+          if (id === 'inp-panel-watt') updatePumpCalc();
+        });
+      });
+
+      // Auto String Button
+      document.getElementById('btn-auto-string').addEventListener('click', () => {
+        const r = calculate();
+        const idealS = Math.max(r.minSeriesSafe, Math.min(r.maxSeriesSafe, Math.ceil((r.inp.mpptMin + r.inp.mpptMax) * 0.45 / r.inp.vmp)));
+        const idealP = Math.max(1, Math.ceil(r.panelCount / idealS));
+        document.getElementById('inp-series-count').value = idealS;
+        document.getElementById('inp-parallel-count').value = idealP;
+        updateAllViews();
+        showToast(`بهترین چیدمان: ${idealS} سری × ${idealP} موازی تنظیم شد`);
+      });
+
+      // Wire & Pump inputs
+      ['wire-volt','wire-amp','wire-len','wire-drop-max','wire-mat'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateWireCalc);
+      });
+      ['pump-flow','pump-head','pump-hours','pump-eff'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updatePumpCalc);
+      });
+
+      // Modals
+      document.getElementById('btn-add-appliance').addEventListener('click', () => openModal('modal-add'));
+      document.getElementById('btn-open-save').addEventListener('click', () => {
+        document.getElementById('save-project-name').value = state.projectName;
+        openModal('modal-save');
+      });
+      document.getElementById('btn-save-project-inline').addEventListener('click', () => {
+        document.getElementById('save-project-name').value = state.projectName;
+        openModal('modal-save');
+      });
+      document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', closeModals));
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModals();
+      });
+
+      document.getElementById('btn-confirm-add-app').addEventListener('click', () => {
+        const name = (document.getElementById('new-app-name').value || '').trim();
+        const watt = parseFloat(document.getElementById('new-app-watt').value) || 50;
+        const qty = parseInt(document.getElementById('new-app-qty').value) || 1;
+        const hours = parseFloat(document.getElementById('new-app-hours').value) || 2;
+        const surge = parseFloat(document.getElementById('new-app-surge').value) || 1;
+        if (!name) { showToast('لطفاً نام دستگاه را وارد کنید'); return; }
+        state.appliances.unshift({
+          id: 'custom_' + Date.now(), name, icon: 'charger',
+          watt, qty, hours, duty: 1.0, surge, enabled: true, isCustom: true, isNightBase: false
+        });
+        document.getElementById('new-app-name').value = '';
+        closeModals();
+        renderAppliances();
+        updateAllViews();
+        showToast(`«${name}» به لیست اضافه شد`);
+      });
+
+      document.getElementById('btn-confirm-save').addEventListener('click', () => {
+        const name = (document.getElementById('save-project-name').value || '').trim() || 'پروژه خورشیدی';
+        const city = getCity();
+        state.projectName = name;
+        state.savedProjects.unshift({
+          name,
+          cityId: state.cityId,
+          cityName: city.name,
+          mode: state.mode,
+          modeLabel: state.mode === 'offgrid' ? 'آفگرید' : state.mode === 'hybrid' ? 'هیبرید' : 'آنگرید',
+          date: new Date().toLocaleDateString('fa-IR'),
+          appliances: JSON.parse(JSON.stringify(state.appliances))
+        });
+        try { localStorage.setItem('khorshidsanj_projects_v1', JSON.stringify(state.savedProjects)); } catch (e) {}
+        closeModals();
+        renderSavedProjects();
+        updateAllViews();
+        showToast(`پروژه «${name}» ذخیره شد`);
+      });
+
+      document.getElementById('saved-projects-list').addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('[data-proj-load]');
+        const delBtn = e.target.closest('[data-proj-del]');
+        if (loadBtn) {
+          const p = state.savedProjects[parseInt(loadBtn.dataset.projLoad)];
+          if (!p) return;
+          state.projectName = p.name;
+          state.cityId = p.cityId;
+          state.mode = p.mode;
+          state.appliances = JSON.parse(JSON.stringify(p.appliances));
+          citySel.value = p.cityId;
+          renderAppliances();
+          updateAllViews();
+          showToast(`پروژه «${p.name}» بارگذاری شد`);
+        } else if (delBtn) {
+          state.savedProjects.splice(parseInt(delBtn.dataset.projDel), 1);
+          try { localStorage.setItem('khorshidsanj_projects_v1', JSON.stringify(state.savedProjects)); } catch (e) {}
+          renderSavedProjects();
+          showToast('پروژه حذف شد');
+        }
+      });
+
+      // Print & Copy
+      const doPrint = () => {
+        if (state.activeTab !== 'report') switchTab('report');
+        setTimeout(() => window.print(), 150);
+      };
+      document.getElementById('btn-print-top').addEventListener('click', doPrint);
+      document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        const r = calculate();
+        const text = `گزارش سیستم برق خورشیدی (${state.projectName} - ${getCity().name})\n` +
+          `مصرف روزانه: ${fmt(r.dailyWh/1000, 1)} kWh\n` +
+          `پنل پیشنهادی: ${r.panelCount} عدد ${r.inp.panelWatt}W (${fmt(r.actualArrayKW, 2)} kWp)\n` +
+          `باتری: ${state.mode === 'ongrid' ? 'ندارد (آنگرید)' : `${r.totalBattCount} عدد ${r.inp.battUnitAh}Ah (${r.tech.label})`}\n` +
+          `اینورتر: ${fmt(r.invRecW/1000, 1)} kW\n` +
+          `زاویه شیب سالانه: ${r.tiltAnnual}° رو به جنوب\n` +
+          `محاسبه‌شده با خورشیدسنج @barghpro.solar`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('خلاصه گزارش کپی شد')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('خلاصه گزارش کپی شد'); } catch (e) {}
+        ta.remove();
+      }
+
+      // Initial renders
+      renderAppliances();
+      renderSavedProjects();
+      updateWireCalc();
+      updatePumpCalc();
+      updateAllViews();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
