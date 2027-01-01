@@ -147,6 +147,15 @@
       to { width: 100%; }
     }
     .splash-progress { animation: splashBar 5s linear forwards; }
+    .q-sup {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border-radius: 9999px;
+      background: #FEF3C7; color: #B45309; border: 1px solid #F59E0B;
+      font-size: 9px; font-weight: 800; line-height: 1;
+      vertical-align: super; margin-right: 3px; margin-bottom: 1px;
+      cursor: pointer; transition: transform .15s, background .15s;
+    }
+    .q-sup:hover, .q-sup:active { background: #F59E0B; color: #fff; transform: scale(1.12); }
     #splash-screen { transition: opacity 0.35s ease, visibility 0.35s ease; }
     #splash-screen.splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -315,11 +324,11 @@
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">ساعت آفتاب مؤثر (PSH)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ساعت آفتاب مؤثر (PSH)<button type="button" class="q-sup" data-help="psh" aria-label="راهنمای PSH">؟</button></label>
               <input id="inp-psh" type="number" step="0.1" min="2" max="8" value="5.1" class="sun-input num-fa font-bold" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">راندمان واقعی سیستم (%)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">راندمان واقعی سیستم (%)<button type="button" class="q-sup" data-help="pr" aria-label="راهنمای PR">؟</button></label>
               <input id="inp-pr" type="number" step="1" min="55" max="90" value="76" class="sun-input num-fa font-bold" />
             </div>
             <div>
@@ -327,7 +336,7 @@
               <input id="inp-panel-watt" type="number" min="50" max="1000" value="550" class="sun-input num-fa font-bold" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">حاشیه اطمینان طراحی</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">حاشیه اطمینان طراحی<button type="button" class="q-sup" data-help="winter" aria-label="راهنمای حاشیه اطمینان">؟</button></label>
               <select id="inp-winter-margin" class="sun-input font-bold">
                 <option value="1">عادی (میانگین سالانه)</option>
                 <option value="1.12" selected>۱۲٪ (استاندارد پیشنهادی)</option>
@@ -373,14 +382,14 @@
           <div id="inv-spec-strip" class="text-[11px] bg-sun-50 border border-ink-200 rounded-xl p-2.5 grid grid-cols-2 gap-1.5"></div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">نوع کنترل‌شارژ</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">نوع کنترل‌شارژ<button type="button" class="q-sup" data-help="charge" aria-label="راهنمای کنترل شارژ">؟</button></label>
               <select id="inp-charge-type" class="sun-input font-bold">
                 <option value="mppt" selected>MPPT (راندمان کامل پنل)</option>
                 <option value="pwm">PWM (کاهش توان روی ۱۲/۲۴V)</option>
               </select>
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">نوع موج اینورتر</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">نوع موج اینورتر<button type="button" class="q-sup" data-help="wave" aria-label="راهنمای نوع موج">؟</button></label>
               <select id="inp-wave-type" class="sun-input font-bold">
                 <option value="pure" selected>سینوسی خالص (Pure Sine)</option>
                 <option value="modified">شبه‌سینوسی (Modified Sine)</option>
@@ -397,7 +406,7 @@
               </select>
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">تکنولوژی باتری</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">تکنولوژی باتری<button type="button" class="q-sup" data-help="batt" aria-label="راهنمای تکنولوژی باتری">؟</button></label>
               <select id="inp-batt-tech" class="sun-input font-bold">
                 <option value="lifepo4" selected>لیتیوم LiFePO4 (DoD 85%)</option>
                 <option value="gel">ژل GEL (DoD 55%)</option>
@@ -438,7 +447,7 @@
               </select>
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">شب‌های پشتیبانی (Autonomy)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">شب‌های پشتیبانی (Autonomy)<button type="button" class="q-sup" data-help="autonomy" aria-label="راهنمای شب پشتیبانی">؟</button></label>
               <input id="inp-autonomy" type="number" step="0.25" min="0.5" max="5" value="1" class="sun-input num-fa font-bold" />
             </div>
             <div>
@@ -512,7 +521,7 @@
           </h3>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">حداقل ولتاژ MPPT (V)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">حداقل ولتاژ MPPT (V)<button type="button" class="q-sup" data-help="mppt" aria-label="راهنمای MPPT">؟</button></label>
               <input id="inp-mppt-min" type="number" value="120" class="sun-input num-fa font-bold" />
             </div>
             <div>
@@ -520,11 +529,11 @@
               <input id="inp-mppt-max" type="number" value="450" class="sun-input num-fa font-bold" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">سردترین دمای شهر (°C)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">سردترین دمای شهر (°C)<button type="button" class="q-sup" data-help="mintemp" aria-label="راهنمای دمای زمستان">؟</button></label>
               <input id="inp-min-temp" type="number" value="-6" class="sun-input num-fa font-bold" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">ضریب دمایی Voc (%/°C)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ضریب دمایی Voc (%/°C)<button type="button" class="q-sup" data-help="tempcoeff" aria-label="راهنمای ضریب دمایی">؟</button></label>
               <input id="inp-temp-coeff" type="number" step="0.01" value="-0.27" class="sun-input num-fa font-bold" />
             </div>
             <div>
@@ -640,7 +649,7 @@
               <input id="wire-len" type="number" value="6" min="0.5" max="500" step="0.5" class="sun-input num-fa font-bold" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">حداکثر افت ولتاژ (%)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">حداکثر افت ولتاژ (%)<button type="button" class="q-sup" data-help="wiredrop" aria-label="راهنمای افت ولتاژ">؟</button></label>
               <input id="wire-drop-max" type="number" value="2" min="0.5" max="10" step="0.5" class="sun-input num-fa font-bold" />
             </div>
             <div class="col-span-2">
@@ -690,7 +699,7 @@
               <input id="pump-flow" type="number" value="6" min="0.5" max="200" step="0.5" class="sun-input num-fa font-bold" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-ink-500 block mb-1">ارتفاع کل / هد (متر)</label>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">ارتفاع کل / هد (متر)<button type="button" class="q-sup" data-help="pumphead" aria-label="راهنمای هد پمپ">؟</button></label>
               <input id="pump-head" type="number" value="45" min="1" max="300" step="1" class="sun-input num-fa font-bold" />
             </div>
             <div>
@@ -700,6 +709,19 @@
             <div>
               <label class="text-[11px] font-bold text-ink-500 block mb-1">راندمان کل پمپ (%)</label>
               <input id="pump-eff" type="number" value="55" min="25" max="85" step="1" class="sun-input num-fa font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">نوع پمپ و درایو<button type="button" class="q-sup" data-help="pumptype" aria-label="راهنمای نوع پمپ و VFD">؟</button></label>
+              <select id="pump-type" class="sun-input font-bold">
+                <option value="dc">DC خورشیدی (کم‌ولتاژ)</option>
+                <option value="ac1" selected>AC تک‌فاز ۲۲۰V (VFD معمولی)</option>
+                <option value="ac1_boost">AC تک‌فاز ۲۲۰V (Boost MPPT)</option>
+                <option value="ac3">AC سه‌فاز ۳۸۰V (درایو VFD)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-ink-500 block mb-1">افت اصطکاک لوله (%)<button type="button" class="q-sup" data-help="friction" aria-label="راهنمای افت اصطکاک">؟</button></label>
+              <input id="pump-friction" type="number" value="10" min="0" max="40" step="1" class="sun-input num-fa font-bold" />
             </div>
           </div>
 
@@ -717,7 +739,9 @@
             <div class="text-xs space-y-1 pt-1">
               <div class="flex justify-between"><span class="text-ink-500">حجم آب پمپاژ روزانه:</span><strong id="pump-out-daily-m3">—</strong></div>
               <div class="flex justify-between"><span class="text-ink-500">انرژی مصرفی روزانه:</span><strong id="pump-out-kwh">—</strong></div>
-              <div class="flex justify-between"><span class="text-ink-500">آرایه پیشنهادی درایو VFD:</span><strong id="pump-out-panels" class="text-emerald-800">—</strong></div>
+              <div class="flex justify-between"><span class="text-ink-500">هد کل دینامیکی (TDH):</span><strong id="pump-out-tdh">—</strong></div>
+              <div class="flex justify-between"><span class="text-ink-500">آرایه پیشنهادی (توان / ولتاژ):</span><strong id="pump-out-panels" class="text-emerald-800">—</strong></div>
+              <div id="pump-out-note" class="mt-2 rounded-lg p-2 text-[11px] font-bold border badge-ok">—</div>
             </div>
           </div>
         </div>
@@ -1877,15 +1901,61 @@
       const head = Math.max(1, parseFloat(document.getElementById('pump-head').value) || 45);
       const hrs = Math.max(0.5, parseFloat(document.getElementById('pump-hours').value) || 5);
       const eff = Math.min(0.9, Math.max(0.2, (parseFloat(document.getElementById('pump-eff').value) || 55) / 100));
-      const pElecW = ((flow / 3600) * 1000 * 9.81 * head) / eff;
+      const pumpType = document.getElementById('pump-type')?.value || 'ac1';
+      const frictionPct = Math.max(0, Math.min(50, parseFloat(document.getElementById('pump-friction')?.value) || 0));
+
+      const tdh = head * (1 + frictionPct / 100);
+      const pElecW = ((flow / 3600) * 1000 * 9.81 * tdh) / eff;
       const hp = pElecW / 745.7;
       const panelW = parseFloat(document.getElementById('inp-panel-watt').value) || 550;
-      const pumpPanels = Math.max(2, Math.ceil((pElecW * 1.35) / panelW));
+      const panelVmp = parseFloat(document.getElementById('inp-vmp').value) || 41.8;
+      const vmpHot = panelVmp * (1 + (-0.0035) * (60 - 25)); // ~60°C summer cell temp
+
+      const powerPanels = Math.max(2, Math.ceil((pElecW * 1.35) / panelW));
+      let minSeries = 2;
+      let targetVmpDC = 0;
+      let vfdMaxVoc = 0;
+      if (pumpType === 'ac1') {
+        targetVmpDC = 280; // typical 220V single-phase VFD min hot-weather string voltage
+        vfdMaxVoc = 450;
+        minSeries = Math.max(2, Math.ceil(targetVmpDC / Math.max(10, vmpHot)));
+      } else if (pumpType === 'ac1_boost') {
+        targetVmpDC = 120; // compact single-phase VFD with built-in DC-DC Boost MPPT
+        vfdMaxVoc = 450;
+        minSeries = Math.max(2, Math.ceil(targetVmpDC / Math.max(10, vmpHot)));
+      } else if (pumpType === 'ac3') {
+        targetVmpDC = 500; // typical 380V three-phase VFD min hot-weather string voltage
+        vfdMaxVoc = 850;
+        minSeries = Math.max(2, Math.ceil(targetVmpDC / Math.max(10, vmpHot)));
+      } else {
+        minSeries = pElecW < 350 ? 1 : 2;
+      }
+
+      const pumpPanels = Math.max(powerPanels, minSeries);
       document.getElementById('pump-out-kw').innerHTML = vu(pElecW / 1000, 'kW', 2);
       document.getElementById('pump-out-hp').innerHTML = vu(hp, 'HP', 2);
       document.getElementById('pump-out-daily-m3').innerHTML = vu(flow * hrs, 'm³', 1);
       document.getElementById('pump-out-kwh').innerHTML = vu((pElecW * hrs) / 1000, 'kWh/روز', 1);
+      document.getElementById('pump-out-tdh').innerHTML = `${vu(tdh, 'متر', 1)} (${vu(head, 'متر', 0)} + ${vu(frictionPct, '%', 0)})`;
       document.getElementById('pump-out-panels').innerHTML = `${fmt(pumpPanels)} پنل ${vu(panelW, 'W')} (${vu((pumpPanels * panelW)/1000, 'kWp', 2)})`;
+
+      const noteEl = document.getElementById('pump-out-note');
+      if (noteEl) {
+        if (pumpType === 'dc') {
+          noteEl.className = 'mt-2 rounded-lg p-2 text-[11px] font-bold border badge-ok';
+          noteEl.innerHTML = `✅ پمپ DC خورشیدی: تعداد ${fmt(pumpPanels)} پنل بر اساس توان (${vu(pElecW/1000, 'kW', 2)} × ۱.۳۵) محاسبه شده است؛ ولتاژ مجاز کنترلر پمپ DC را چک کنید.`;
+        } else if (minSeries > powerPanels) {
+          noteEl.className = 'mt-2 rounded-lg p-2 text-[11px] font-bold border badge-warn';
+          noteEl.innerHTML = `⚠️ معیار تعیین‌کننده: <strong>ولتاژ درایو VFD</strong> — بر اساس توان ${fmt(powerPanels)} پنل کافی بود، اما برای رسیدن به حداقل ولتاژ کاری درایو (${vu(targetVmpDC, 'V')} در گرمای تابستان) حداقل <strong>${fmt(minSeries)} پنل سری</strong> نیاز است.`;
+        } else {
+          noteEl.className = 'mt-2 rounded-lg p-2 text-[11px] font-bold border badge-ok';
+          const boostTxt = pumpType === 'ac1_boost' ? ' (درایو Boost MPPT)' : '';
+          noteEl.innerHTML = `✅ معیار تعیین‌کننده: <strong>توان (${vu(pElecW/1000, 'kW', 2)} × ۱.۳۵)</strong>${boostTxt} — تعداد ${fmt(pumpPanels)} پنل هم نیاز توان و هم حداقل ولتاژ درایو (${vu(targetVmpDC, 'V')}) را پوشش می‌دهد.`;
+        }
+        if (vfdMaxVoc > 0) {
+          noteEl.innerHTML += `<div class="mt-1 text-[10px] opacity-90">سقف رایج ولتاژ Voc درایو در سرمای زمستان: حداکثر <strong>${vu(vfdMaxVoc, 'V')}</strong> (از دیتاشیت درایو چک شود).</div>`;
+        }
+      }
     }
 
     function updateROI(annualKWh) {
@@ -2189,7 +2259,7 @@
       ].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
           updateAllViews();
-          if (id === 'inp-panel-watt') updatePumpCalc();
+          if (id === 'inp-panel-watt' || id === 'inp-vmp') updatePumpCalc();
         });
       });
 
@@ -2213,7 +2283,7 @@
       });
 
       ['wire-volt','wire-amp','wire-len','wire-drop-max','wire-mat'].forEach(id => document.getElementById(id).addEventListener('input', updateWireCalc));
-      ['pump-flow','pump-head','pump-hours','pump-eff'].forEach(id => document.getElementById(id).addEventListener('input', updatePumpCalc));
+      ['pump-flow','pump-head','pump-hours','pump-eff','pump-type','pump-friction'].forEach(id => document.getElementById(id).addEventListener('input', updatePumpCalc));
 
       // Modals
       document.getElementById('btn-add-appliance').addEventListener('click', () => openModal('modal-add'));
@@ -2338,6 +2408,129 @@
     }
 
     window.addEventListener('DOMContentLoaded', init);
+  
+    // --- Superscript (?) Contextual Help Dictionary ---
+    const HELP_TOPICS = {
+      psh: {
+        title: 'ساعت تابش معادل (PSH)',
+        desc: 'نشان می‌دهد در طول روز به‌طور میانگین چند ساعت آفتاب کامل (۱۰۰۰ وات بر مترمربع) به پنل‌ها می‌رسد.',
+        how: 'با انتخاب شهر از لیست بالا به‌صورت خودکار پر می‌شود؛ برای دقت بیشتر می‌توانید میانگین تابش شهر خود را از سایت رایگان Global Solar Atlas یا PVGIS بردارید.'
+      },
+      pr: {
+        title: 'ضریب عملکرد / تلفات (PR)',
+        desc: 'مجموع تلفات واقعی سیستم مثل گرمای پنل، گردوغبار، کابل‌کشی، باتری و اینورتر را در نظر می‌گیرد.',
+        how: 'مقدار متعادل و علمی برای آفگرید حدود ۷۵٪ تا ۷۸٪، برای هیبرید ۷۸٪ تا ۸۰٪ و برای آنگرید ۸۰٪ تا ۸۳٪ است.'
+      },
+      winter: {
+        title: 'حاشیه زمستان / ابری',
+        desc: 'یک ضریب اطمینان کوچک برای روزهای کوتاه‌تر پاییز/زمستان یا هوای نیمه‌ابری است.',
+        how: 'برای مصارف عادی ۱.۱۰ تا ۱.۱۵ (۱۰ تا ۱۵ درصد) کافی است؛ برای مناطق ابری مثل شمال کشور می‌توانید ۱.۲۰ تا ۱.۲۵ بگذارید.'
+      },
+      charge: {
+        title: 'نوع کنترل‌شارژ (MPPT / PWM)',
+        desc: 'MPPT اضافه‌ولتاژ پنل را به جریان تبدیل می‌کند و کل توان پنل را می‌گیرد. PWM ولتاژ پنل را روی ولتاژ باتری قفل می‌کند و روی ۱۲ ولت با پنل‌های بزرگ افت شدید دارد.',
+        how: 'روی بدنه یا کاتالوگ کنترل‌شارژ/سانورتر عبارت MPPT یا PWM درج شده است. برای پنل‌های ۳۲۵ وات به بالا روی ۱۲ ولت حتماً MPPT پیشنهاد می‌شود.'
+      },
+      wave: {
+        title: 'نوع موج اینورتر',
+        desc: 'سینوسی خالص دقیقاً مثل برق شهر است و برای همه وسایل مناسب است. شبه‌سینوسی ارزان‌تر است اما راندمان کمتری دارد (~۸۲٪) و به موتورها و کمپرسورها آسیب می‌زند.',
+        how: 'اگر یخچال، پمپ آب، کولر آبی یا لباسشویی دارید فقط سینوسی خالص (Pure Sine) انتخاب کنید.'
+      },
+      batt: {
+        title: 'تکنولوژی باتری و عمق دشارژ (DoD)',
+        desc: 'مشخص می‌کند چه درصدی از ظرفیت باتری را می‌توان بدون خراب‌شدن مصرف کرد؛ لیتیوم LiFePO4 حدود ۸۵٪ و باتری‌های ژل/AGM حدود ۵۰٪ تا ۵۵٪.',
+        how: 'نوع باتری روی بدنه آن نوشته شده است (LiFePO4، GEL، AGM یا Tubular). در طراحی خورشیدسنج، باتری فقط برای مصرف شب محاسبه می‌شود.'
+      },
+      autonomy: {
+        title: 'شب‌های پشتیبانی (Autonomy)',
+        desc: 'تعداد شب‌هایی است که بانک باتری باید بتواند بدون شارژ خورشیدی جدید، مصرف شبانه را تامین کند.',
+        how: 'برای مصارف معمولی خانگی ۱ شب کافی است؛ برای سیستم‌های حساس مثل دوربین امنیتی یا مناطق مه‌آلود ۱.۵ تا ۲ شب انتخاب کنید.'
+      },
+      mppt: {
+        title: 'حداقل ولتاژ کاری MPPT',
+        desc: 'کمترین ولتاژی است که اینورتر یا سانورتر برای شروع و حفظ شارژ خورشیدی به آن نیاز دارد.',
+        how: 'از پلاک پشت دستگاه یا دیتاشیت سانورتر بخش PV Input / MPPT Voltage Range بردارید.'
+      },
+      mintemp: {
+        title: 'حداقل دمای زمستان',
+        desc: 'در هوای سرد، ولتاژ مدار باز پنل (Voc) بالا می‌رود و اگر از سقف مجاز سانورتر رد شود باعث سوختن آن می‌شود.',
+        how: 'با انتخاب شهر به‌صورت خودکار وارد می‌شود؛ می‌توانید سردترین دمای سحرگاه زمستان منطقه خود را دستی اصلاح کنید.'
+      },
+      tempcoeff: {
+        title: 'ضریب دمایی Voc',
+        desc: 'نشان می‌دهد به ازای هر ۱ درجه سردتر یا گرم‌تر شدن پنل، ولتاژ Voc چند درصد تغییر می‌کند (عدد منفی است).',
+        how: 'در جدول پشت پنل یا دیتاشیت دنبال عبارت Temperature Coefficient of Voc بگردید (معمولاً بین ‎-0.24%‎ تا ‎-0.34%‎).'
+      },
+      wiredrop: {
+        title: 'افت ولتاژ مجاز و جریان حرارتی',
+        desc: 'افت ولتاژ تعیین می‌کند چه درصدی از ولتاژ در طول کابل تلف شود؛ علاوه بر آن برنامه جریان مجاز حرارتی (Ampacity) را با ضریب ایمنی ۱.۲۵ چک می‌کند تا کابل داغ نکند.',
+        how: 'برای خطوط DC باتری و پنل معمولاً ۱.۵٪ تا ۲٪ و برای خطوط AC تا ۳٪ استاندارد است.'
+      },
+      pumphead: {
+        title: 'ارتفاع کل / هد (متر)',
+        desc: 'اختلاف ارتفاع عمودی از سطح آب دینامیکی داخل چاه تا محل تخلیه آب است.',
+        how: 'عمق سطح آب هنگام روشن‌بودن پمپ را به علاوه ارتفاع مخزن یا تپه روی زمین حساب کنید.'
+      },
+      pumptype: {
+        title: 'نوع پمپ و درایو (Boost MPPT)',
+        desc: 'درایوهای معمولی ۲۲۰V و ۳۸۰V مدار افزایش ولتاژ ندارند و برای دور کامل (۵۰Hz) در گرمای ۶۰°C تابستان به حدود ۲۸۰V و ۵۰۰V DC نیاز دارند. درایوهای کوچک Boost MPPT می‌توانند با ولتاژ خیلی کمتر (~۱۲۰V، یعنی ۳ تا ۵ پنل) هم کار کنند.',
+        how: 'روی کاتالوگ اینورتر پمپ بررسی کنید آیا عبارت Boost MPPT دارد یا بازه ولتاژ شروع آن پایین است (مثلاً ۱۰۰ تا ۴۰۰ ولت).'
+      },
+      friction: {
+        title: 'افت اصطکاک لوله (%)',
+        desc: 'مقاومت داخل لوله‌ها، زانوها، اتصالات و شیر یک‌طرفه باعث می‌شود پمپ فشار بیشتری نسبت به ارتفاع عمودی ساده تحمل کند.',
+        how: 'برای مسیرهای کوتاه و لوله گشاد ۵٪ تا ۱۰٪، و برای مسیرهای طولانی، زانودار یا لوله نازک ۱۲٪ تا ۲۰٪ وارد کنید.'
+      }
+    };
+
+    function closeHelpPopover() {
+      const hb = document.getElementById('help-popover-backdrop');
+      if (hb) {
+        hb.classList.add('hidden');
+        hb.classList.remove('flex');
+      }
+    }
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.q-sup');
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = btn.dataset.help;
+        const info = HELP_TOPICS[key];
+        const hb = document.getElementById('help-popover-backdrop');
+        if (info && hb) {
+          document.getElementById('help-pop-title').textContent = info.title;
+          document.getElementById('help-pop-desc').textContent = info.desc;
+          document.getElementById('help-pop-how').textContent = info.how;
+          hb.classList.remove('hidden');
+          hb.classList.add('flex');
+        }
+        return;
+      }
+      if (e.target.id === 'help-popover-backdrop' || e.target.id === 'help-pop-close' || e.target.id === 'help-pop-ok') {
+        e.preventDefault();
+        closeHelpPopover();
+      }
+    });
   </script>
+
+  <!-- Small Contextual Help Popover for superscript ? icons -->
+  <div id="help-popover-backdrop" class="fixed inset-0 z-[90] bg-black/35 backdrop-blur-[1px] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-amber-200 shadow-2xl max-w-sm w-full p-4 space-y-2.5 text-right">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center text-xs font-extrabold">؟</span>
+          <h4 id="help-pop-title" class="text-sm font-extrabold text-ink-900">راهنما</h4>
+        </div>
+        <button type="button" id="help-pop-close" class="text-ink-400 hover:text-ink-700 font-bold text-lg leading-none px-1">×</button>
+      </div>
+      <p id="help-pop-desc" class="text-xs text-ink-700 leading-relaxed"></p>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-950 leading-relaxed">
+        <strong class="block mb-0.5 text-amber-800">چطور پیدایش کنم؟</strong>
+        <span id="help-pop-how"></span>
+      </div>
+      <button type="button" id="help-pop-ok" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">متوجه شدم</button>
+    </div>
+  </div>
 </body>
 </html>
